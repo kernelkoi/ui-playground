@@ -2,21 +2,24 @@
 
 > 静态 UI Demo 展示仓库。纯 HTML/CSS/JS，无框架、无外部依赖、可离线打开。每个 Demo 提供独立版本页面、静态设计说明和截图，方便人和 AI 直接阅读。
 
+在线站点: https://kernelkoi.github.io/ui-playground/
+源码仓库: https://github.com/kernelkoi/ui-playground
+
 ## Demos
 
 - 丽踪 Reeltrac · 用户端 UI（五套视觉方案对比）
-  - 总览页: demos/reeltrac/index.html （533 KB 单文件，5 份文档以 JSON 内嵌在 var DOCS 中，不建议整篇读取）
-  - 设计说明: demos/reeltrac/DESIGN.md
+  - 总览页: https://kernelkoi.github.io/ui-playground/demos/reeltrac/ （533 KB 单文件，5 份文档以 JSON 内嵌在 var DOCS 中，不建议整篇读取）
+  - 设计说明: https://kernelkoi.github.io/ui-playground/demos/reeltrac/DESIGN.md
   - 独立版本:
-    - demos/reeltrac/versions/v2.html — v2 现有深色（基准，22 屏）
-    - demos/reeltrac/versions/v3a-light.html — v3A 浅色日常（6 页，?only=p1..p6 看单页）
-    - demos/reeltrac/versions/v3b-red-black.html — v3B 红黑竞技
-    - demos/reeltrac/versions/v3c-minimal.html — v3C 极简高对比
-    - demos/reeltrac/versions/v3d-magazine.html — v3D 杂志大图
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/versions/v2.html — v2 现有深色（基准，22 屏）
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/versions/v3a-light.html — v3A 浅色日常（6 页，?only=p1..p6 看单页）
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/versions/v3b-red-black.html — v3B 红黑竞技
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/versions/v3c-minimal.html — v3C 极简高对比
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/versions/v3d-magazine.html — v3D 杂志大图
   - 截图:
-    - demos/reeltrac/screenshots/overview.png
-    - demos/reeltrac/screenshots/v2-home.png
-    - demos/reeltrac/screenshots/v3a-light-home.png
-    - demos/reeltrac/screenshots/v3b-red-black-home.png
-    - demos/reeltrac/screenshots/v3c-minimal-home.png
-    - demos/reeltrac/screenshots/v3d-magazine-home.png
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/screenshots/overview.png
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/screenshots/v2-home.png
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/screenshots/v3a-light-home.png
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/screenshots/v3b-red-black-home.png
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/screenshots/v3c-minimal-home.png
+    - https://kernelkoi.github.io/ui-playground/demos/reeltrac/screenshots/v3d-magazine-home.png
