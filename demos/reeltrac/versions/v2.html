@@ -1,0 +1,3331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丽踪 Reeltrac · 用户端 UI v2</title>
+<style>
+/* ===================== 设计变量 ===================== */
+:root{
+  --bg:#08090B; --surface:#121418; --surface2:#191C21; --surface3:#20242B;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --txt:#EDEFF2; --muted:#8A9099; --dim:#5E646D;
+  --red:#E5332F; --red2:#FF6A4D; --red-soft:rgba(229,51,47,.15);
+  --green:#3FBF7F; --green-soft:rgba(63,191,127,.13);
+  --amber:#E0A33C; --amber-soft:rgba(224,163,60,.13);
+  --blue:#4C8DFF; --blue-soft:rgba(76,141,255,.13);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;padding:34px 28px;min-height:100vh;
+  background:radial-gradient(1000px 620px at 18% -8%,#1b2027 0%,#08090B 58%),#08090B;
+  color:var(--txt);font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:46px;
+}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.ic.sm{width:16px;height:16px}
+.ic.lg{width:24px;height:24px}
+
+/* ===================== 左侧说明 ===================== */
+.side{width:276px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:36px;height:36px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.42);position:relative;flex:0 0 auto}
+.mark:after{content:"";position:absolute;inset:8px;border-radius:50%;
+  background:conic-gradient(from 30deg,#fff,#c9ced6,#fff,#7d858f,#fff)}
+.wordmark{font-size:20px;font-weight:800;letter-spacing:.4px;line-height:1.2}
+.wordmark .a{color:var(--red)}
+.wordmark .b{color:#fff;font-size:13px;font-weight:600;letter-spacing:.6px;display:block;margin-top:2px;color:var(--muted)}
+.side .sub{color:var(--muted);font-size:12px;line-height:1.75;margin:14px 0 20px}
+.side h3{font-size:10.5px;letter-spacing:1.6px;color:var(--dim);margin:0 0 9px;font-weight:700}
+.roleswitch{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;margin-bottom:18px}
+.roleswitch button{flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;padding:8px 0;border-radius:8px;cursor:pointer;transition:.18s}
+.roleswitch button.on{background:var(--red-soft);color:#FF9A90;font-weight:700}
+.jumps{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+.jumps button{appearance:none;border:0;background:transparent;color:var(--muted);text-align:left;padding:9px 11px;border-radius:10px;
+  font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:9px;font-family:inherit;transition:.15s}
+.jumps button:hover{background:#14171c;color:var(--txt)}
+.jumps button.on{background:var(--red-soft);color:#fff}
+.jumps button i{font-style:normal;font-size:10px;color:var(--dim);width:14px}
+.jumps button.on i{color:#FF7A6E}
+.jumps .sep{font-size:10px;color:var(--dim);letter-spacing:1.2px;margin:10px 0 4px;padding-left:11px}
+.side .foot{font-size:11px;color:var(--dim);line-height:1.8;border-top:1px solid var(--line);padding-top:12px}
+
+/* ===================== 手机外壳 ===================== */
+.phone{position:relative;width:392px;height:848px;flex:0 0 auto;background:#000;border-radius:48px;padding:10px;
+  box-shadow:0 0 0 1px #262b32,0 46px 100px -24px rgba(0,0,0,.9),0 0 0 11px #0c0e11}
+.screenwrap{position:relative;width:100%;height:100%;border-radius:39px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:106px;height:24px;background:#000;border-radius:0 0 14px 14px;z-index:30}
+.statusbar{height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  font-size:12.5px;font-weight:700;z-index:20;font-variant-numeric:tabular-nums}
+.statusbar .right{display:flex;align-items:center;gap:5px;opacity:.9}
+.sig{display:flex;gap:2px;align-items:flex-end}
+.sig i{display:block;width:3px;background:#fff;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6.5px}.sig i:nth-child(3){height:9px}.sig i:nth-child(4){height:11px}
+.batt{width:23px;height:11.5px;border:1px solid rgba(255,255,255,.5);border-radius:3.5px;position:relative}
+.batt:after{content:"";position:absolute;inset:1.6px;right:6.5px;background:#fff;border-radius:1.5px}
+
+.screens{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 16px 98px;display:none;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:block;animation:in .26s cubic-bezier(.22,.7,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===================== 通用组件 ===================== */
+.navbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:10px;padding:8px 16px 12px;
+  margin:0 -16px;background:linear-gradient(180deg,#08090B 72%,rgba(8,9,11,0))}
+.navbar h2{margin:0;font-size:16px;font-weight:700;flex:1;display:flex;align-items:center;gap:7px;letter-spacing:.2px}
+.navbar .s{font-size:11px;color:var(--dim);font-weight:500}
+/* 二级页身份标：只读，提醒当前是队长还是队员视角 */
+.roleTag{font-size:9.5px;font-weight:600;border-radius:6px;padding:2px 6px;white-space:nowrap;flex:0 0 auto;
+  color:#FF9A90;border:1px solid rgba(229,51,47,.36);background:rgba(229,51,47,.1)}
+body[data-role="player"] .roleTag{color:#9FC0FF;border-color:rgba(76,141,255,.36);background:rgba(76,141,255,.1)}
+/* 待办折叠行 / 清空提示 */
+.li.todoMore{cursor:pointer;justify-content:center;padding:9px 0}
+.li.todoMore .t b{font-size:11.5px;color:#FF8B84}
+.li.todoMore .t span{font-size:10px}
+.li.todoClear{background:rgba(63,191,127,.07);border-radius:12px;padding:10px 12px;margin-top:8px;border:0}
+.li.todoClear .t b{color:#7FE0AE}
+.iconbtn{width:32px;height:32px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--txt);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;transition:.15s}
+.iconbtn:hover{background:rgba(255,255,255,.08)}
+.iconbtn.plain{border-color:transparent;background:transparent}
+.card{background:linear-gradient(180deg,#15181D,#111318);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card.tight{padding:12px 14px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.sec:first-child{margin-top:14px}
+.sec h3{margin:0;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:.2px}
+.sec .more{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:2px;cursor:pointer}
+.sec .more:hover{color:var(--muted)}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+.num{font-variant-numeric:tabular-nums}
+.btn{appearance:none;border:0;border-radius:13px;font-family:inherit;font-size:13px;font-weight:700;padding:12px 14px;
+  cursor:pointer;color:#fff;background:linear-gradient(135deg,#E5332F,#FF5C3E);box-shadow:0 8px 20px -10px rgba(229,51,47,.9);transition:.16s}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:rgba(255,255,255,.055);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.09)}
+.btn.line{background:transparent;color:#FF8B84;border:1px solid rgba(229,51,47,.42);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:11.5px;border-radius:10px}
+.btn.block{width:100%}
+.btnrow{display:flex;gap:9px;margin-top:11px}
+.btnrow .btn{flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:3px 8px;border-radius:20px;
+  background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.pill.r{background:var(--red-soft);color:#FF938B;border-color:rgba(229,51,47,.34)}
+.pill.g{background:var(--green-soft);color:#79DFA9;border-color:rgba(63,191,127,.3)}
+.pill.a{background:var(--amber-soft);color:#EDC077;border-color:rgba(224,163,60,.3)}
+.pill.b{background:var(--blue-soft);color:#A6C4FF;border-color:rgba(76,141,255,.3)}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block}
+.dot.r{background:var(--red)}.dot.a{background:var(--amber)}
+.bar{height:5px;border-radius:5px;background:#23272E;overflow:hidden;margin-top:9px}
+.bar s{display:block;height:100%;background:linear-gradient(90deg,#E5332F,#FF8358);text-decoration:none;border-radius:5px}
+.bar s.g{background:linear-gradient(90deg,#2E9C68,#54D295)}
+.avs{display:flex;align-items:center;margin-top:10px}
+.avs .a{width:27px;height:27px;border-radius:50%;background:#2A2E36;border:1.5px solid #14161A;color:#dfe3e8;
+  font-size:10.5px;display:grid;place-items:center;margin-left:-8px;font-weight:700}
+.avs .a:first-child{margin-left:0}
+.avs .a.red{background:rgba(229,51,47,.3);color:#FFBEB8}
+.avs .a.more{background:transparent;border:1px dashed rgba(255,255,255,.22);color:var(--muted)}
+.avs .cap{font-size:10.5px;color:var(--dim);margin-left:9px}
+.li{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0;padding-top:2px}
+.li:last-child{padding-bottom:2px}
+.li .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.06);color:#cfd5dd;font-size:11px;font-weight:700}
+.li .ico.r{background:var(--red-soft);color:#FF9A90}
+.li .ico.g{background:var(--green-soft);color:#7EE0AE}
+.li .ico.a{background:var(--amber-soft);color:#EDC077}
+.li .ico.b{background:var(--blue-soft);color:#A9C6FF}
+.li .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.li .t b{font-size:12.5px;font-weight:600}
+.li .t span{font-size:10.5px;color:var(--dim);line-height:1.5}
+.li.done{opacity:.42}
+.li.done .t b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.note{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;padding:10px 12px;
+  font-size:10.5px;line-height:1.75;color:var(--muted)}
+.note b{color:var(--txt);font-weight:600}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11.5px;padding:7px 0;border-radius:9px;cursor:pointer;transition:.15s}
+.seg button.on{background:#282D35;color:#fff;font-weight:700}
+
+/* ===================== 首页 ===================== */
+.home-head{display:flex;align-items:center;gap:8px;padding:6px 0 12px}
+.home-head .loc{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600}
+.home-head .loc .ic{color:var(--red)}
+.home-head .sp{flex:1}
+.home-head .badge{position:relative}
+.home-head .badge:after{content:"";position:absolute;right:5px;top:4px;width:6px;height:6px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 0 2px #08090B}
+.carousel{position:relative;height:262px;border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .5s ease;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 18px 26px}
+.slide.on{opacity:1}
+.slide.s1{background:
+  radial-gradient(120% 120% at 88% 0%,rgba(229,51,47,.55),transparent 58%),
+  radial-gradient(90% 90% at 0% 100%,rgba(76,141,255,.22),transparent 60%),#12141A}
+.slide.s2{background:
+  linear-gradient(180deg,rgba(10,11,13,.1),rgba(10,11,13,.86)),
+  radial-gradient(100% 100% at 70% 10%,#2C7A50,#16321F 70%)}
+.slide.s3{background:
+  linear-gradient(180deg,rgba(10,11,13,.05),rgba(10,11,13,.86)),
+  radial-gradient(100% 100% at 30% 0%,#3A4A86,#141A2C 72%)}
+.slide .kick{font-size:10.5px;letter-spacing:2.6px;color:rgba(255,255,255,.6);font-weight:700}
+.slide h1{margin:8px 0 0;font-size:25px;font-weight:800;line-height:1.24;letter-spacing:.2px}
+.slide h1 em{font-style:normal;color:#FF6E5C}
+.slide p{margin:8px 0 0;font-size:12px;color:rgba(255,255,255,.62);line-height:1.65}
+.slidestats{display:flex;gap:18px;margin-top:15px}
+.slidestats div{font-size:9.5px;color:rgba(255,255,255,.5);line-height:1.4}
+.slidestats b{display:block;font-size:15px;color:#fff;font-weight:800;margin-bottom:2px;letter-spacing:-.2px}
+.slide .lgmark{position:absolute;right:16px;top:16px;width:48px;height:48px;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.45);display:grid;place-items:center;overflow:hidden}
+.slide .lgmark:after{content:"";width:20px;height:20px;border-radius:50%;
+  background:conic-gradient(from 200deg,#FF6A4D 0deg,#fff 120deg,#E5332F 250deg,#fff 360deg)}
+.dots{position:absolute;left:16px;top:16px;display:flex;gap:4px;z-index:3}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:.3s}
+.dots i.on{width:16px;border-radius:4px;background:rgba(255,255,255,.92)}
+
+.bookcard{position:relative;margin:16px 0 0;z-index:2;background:linear-gradient(180deg,#1A1D23,#12141A);
+  border:1px solid var(--line2);border-radius:20px;padding:15px;box-shadow:0 18px 38px -24px rgba(0,0,0,.9)}
+.bookcard .t{display:flex;align-items:center;gap:8px}
+.bookcard .t b{font-size:15px;font-weight:800;letter-spacing:.3px}
+.bookcard .t .pill{margin-left:auto}
+.bookcard .sub{font-size:10.5px;color:var(--dim);margin-top:5px}
+.stepsline{display:flex;align-items:center;gap:6px;margin-top:11px}
+.stepsline .st{font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:8px;padding:5px 8px;white-space:nowrap}
+.stepsline .st b{color:#FF8B84;font-weight:700;margin-right:3px}
+.stepsline .ar{color:var(--dim);font-size:10px}
+
+/* ===================== 球队 ===================== */
+.team-head{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.team-logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,#E5332F,#8E1B18);
+  display:grid;place-items:center;font-size:14px;font-weight:800;letter-spacing:.5px;flex:0 0 auto;box-shadow:0 8px 18px -10px rgba(229,51,47,.9)}
+.team-head .nm{flex:1;min-width:0}
+.team-head .nm b{font-size:16px;font-weight:800;display:block;letter-spacing:.3px}
+.team-head .nm span{font-size:10.5px;color:var(--dim);display:block;margin-top:3px}
+.next{position:relative;border-radius:22px;padding:16px;overflow:hidden;border:1px solid rgba(229,51,47,.26);
+  background:
+   radial-gradient(120% 110% at 90% -10%,rgba(229,51,47,.34),transparent 55%),
+   radial-gradient(80% 90% at 0% 100%,rgba(76,141,255,.16),transparent 60%),
+   linear-gradient(180deg,#191C22,#12141A)}
+.next .toprow{display:flex;align-items:center;gap:8px}
+.next .kick{font-size:9.5px;letter-spacing:2px;color:rgba(255,255,255,.55);font-weight:700}
+.next .vs{display:flex;align-items:center;gap:10px;margin-top:12px}
+.next .vs .side-t{flex:1;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800}
+.next .vs .side-t.r{justify-content:flex-end}
+.next .vs .vs-mid{font-size:11px;color:var(--dim);font-weight:700;padding:0 2px}
+.next .cdwrap{margin-top:13px;display:flex;align-items:flex-end;gap:10px}
+.next .cdwrap .lab{font-size:10px;color:var(--dim);line-height:1.5}
+.cd{font-size:29px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1;
+  background:linear-gradient(180deg,#fff,#FFB0A6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.next .rows{margin-top:13px;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:var(--muted)}
+.next .rows .rw{display:flex;align-items:center;gap:7px}
+.next .rows .rw .ic{width:14px;height:14px;color:var(--dim)}
+.next .rows .rw b{color:var(--txt);font-weight:600}
+.next .rows .rw .navbtn{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-size:10.5px;color:#FF8B84;border:1px solid rgba(229,51,47,.36);
+  border-radius:8px;padding:4px 8px;cursor:pointer;background:rgba(229,51,47,.1);display:flex;align-items:center;gap:4px}
+
+/* 下一场动作：只留一个主按钮，请假 / 看本场降为同排次级按钮 */
+.act-row{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.act{height:42px;border-radius:13px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--txt);
+  font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:6px;padding:0 12px;flex:1;transition:.16s;white-space:nowrap}
+.act .ic{width:14px;height:14px;color:var(--muted)}
+.act:hover{background:rgba(255,255,255,.08)}
+.act:active{transform:scale(.97)}
+.act.primary{flex:1.5;border-color:transparent;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(135deg,#E5332F,#FF6647);box-shadow:0 12px 24px -14px rgba(229,51,47,.95),inset 0 1px 0 rgba(255,255,255,.28)}
+.act.primary .ic{color:#fff;width:15px;height:15px}
+.act.ghost{color:var(--muted)}
+
+/* 日期条：单行紧凑 chip，横向可滑，右侧渐隐提示还有更多 */
+.daybar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-top:2px;
+  -webkit-mask-image:linear-gradient(to right,#000 88%,transparent 100%);mask-image:linear-gradient(to right,#000 88%,transparent 100%)}
+.daybar::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--muted);
+  border-radius:10px;padding:7px 10px;font-family:inherit;font-size:10.5px;cursor:pointer;display:flex;flex-direction:row;
+  align-items:baseline;gap:5px;transition:.16s;white-space:nowrap}
+.chip b{font-size:12px;font-weight:700;color:var(--txt);letter-spacing:.3px}
+.chip.on{background:var(--red-soft);border-color:rgba(229,51,47,.5);color:#FF9A90}
+.chip.on b{color:#FFB4AC}
+.daygrp{margin-top:16px}
+.dayhd{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.dayhd b{font-size:12px;font-weight:700;letter-spacing:.4px}
+.dayhd span{font-size:10.5px;color:var(--dim)}
+.dayhd:after{content:"";flex:1;height:1px;background:var(--line)}
+.match{display:flex;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#14171B,#101216);margin-bottom:9px;cursor:pointer;transition:.16s}
+.match:hover{border-color:var(--line2);background:#171A1F}
+.match .tm{width:44px;flex:0 0 auto;text-align:center;padding-top:1px}
+.match .tm b{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.match .tm span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px}
+.match .bd{flex:1;min-width:0}
+.match .bd .l1{display:flex;align-items:center;gap:7px}
+.match .bd .l1 b{font-size:13px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match .bd .l2{font-size:10.5px;color:var(--dim);margin-top:4px;display:flex;align-items:center;gap:6px}
+.match .bd .l3{display:flex;align-items:center;gap:8px;margin-top:8px}
+.match .bd .l3 .cap{font-size:10px;color:var(--dim)}
+.match .sc{font-size:13px;font-weight:800;color:#FF8B84;font-variant-numeric:tabular-nums}
+
+/* ===================== 场馆 ===================== */
+.searchbar{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);
+  border-radius:13px;padding:10px 12px;margin-bottom:10px}
+.searchbar .ic{color:var(--dim);width:17px;height:17px}
+.searchbar input{flex:1;background:none;border:0;outline:none;color:var(--txt);font-family:inherit;font-size:12.5px}
+.searchbar input::placeholder{color:var(--dim)}
+.searchbar .loc{font-size:11px;color:var(--muted);border-left:1px solid var(--line);padding-left:9px;display:flex;align-items:center;gap:3px}
+.filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;font-size:11px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.04);
+  border-radius:20px;padding:6px 11px;cursor:pointer;font-family:inherit}
+.fchip.on{background:rgba(229,51,47,.14);border-color:rgba(229,51,47,.42);color:#FF9A90;font-weight:600}
+/* 地图默认折叠成一行入口，点开才占位 */
+.mapbar{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  border-radius:13px;padding:9px 12px;margin-bottom:10px;cursor:pointer;font-family:inherit;color:var(--muted);font-size:11px}
+.mapbar .ic{width:14px;height:14px;color:#FF8B84}
+.mapbar b{color:var(--txt);font-weight:700;font-size:11.5px}
+.mapbar .tog{margin-left:auto;display:flex;align-items:center;gap:3px;color:#FF8B84;font-size:10.5px}
+.mapbar .tog .ic{width:11px;height:11px;transition:.18s}
+.mapbar.open .tog .ic{transform:rotate(90deg)}
+.map{position:relative;height:128px;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;
+  background:
+   linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+   radial-gradient(120% 100% at 26% 16%,#1c2b23,#0e1015 72%)}
+.map:after{content:"";position:absolute;left:-10%;top:58%;width:130%;height:1px;background:rgba(255,255,255,.08);transform:rotate(-8deg)}
+.map .mpin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-100%)}
+.map .mpin .pd{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--red);transform:rotate(-45deg);
+  box-shadow:0 0 0 4px rgba(229,51,47,.18)}
+.map .mpin .pl{font-size:9px;color:#cfd5dd;background:rgba(8,9,11,.72);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.map .mlabel{position:absolute;left:11px;bottom:9px;font-size:9.5px;color:rgba(255,255,255,.55);
+  background:rgba(8,9,11,.55);border-radius:5px;padding:2px 6px}
+.vcard{display:flex;gap:11px;padding:10px;border-radius:16px;border:1px solid var(--line);background:#111318;
+  margin-bottom:8px;cursor:pointer;transition:.16s}
+.vcard:hover{border-color:var(--line2);transform:translateY(-1px)}
+.vcover{width:86px;height:66px;border-radius:12px;overflow:hidden;position:relative;flex:0 0 auto;
+  background:radial-gradient(110% 90% at 50% 0%,#2C7A50,#173D2B 74%)}
+.vcover .lines{position:absolute;inset:7px;border:1px solid rgba(255,255,255,.24);border-radius:2px}
+.vcover .lines:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.18)}
+.vcover .tagm{position:absolute;left:5px;top:5px;font-size:8.5px;background:rgba(8,9,11,.62);color:#dfe4ea;
+  padding:1px 5px;border-radius:4px}
+.vbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.vbody .nm{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.vbody .nm .ic{width:13px;height:13px;color:var(--dim)}
+.vbody .meta{font-size:10.5px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.vbody .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:1px}
+.vbody .tags i{font-style:normal;font-size:9.5px;color:#9FB6A9;background:rgba(63,191,127,.1);
+  border:1px solid rgba(63,191,127,.22);border-radius:5px;padding:1px 5px}
+.vbody .btm{display:flex;align-items:flex-end;gap:8px;margin-top:auto}
+.vbody .price{font-size:14px;font-weight:800;color:#FF8B84;letter-spacing:-.2px}
+.vbody .price em{font-style:normal;font-size:9.5px;color:var(--dim);font-weight:500;margin-left:2px}
+.vbody .slots{font-size:10px;color:var(--green);margin-left:auto}
+
+/* ===================== 集锦 ===================== */
+/* 范围筛选：扁条分段，只切内容区，不占视觉主位 */
+.scope-row{display:flex;gap:2px;margin:12px 0 14px;padding:3px;border-radius:12px;
+  background:var(--surface2);border:1px solid var(--line)}
+.scope{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
+  cursor:pointer;background:none;border:0;font-family:inherit;color:var(--muted);padding:7px 0;border-radius:9px;transition:.16s}
+.scope .cc{display:grid;place-items:center;width:14px;height:14px;flex:0 0 auto}
+.scope .cc .ic{width:13px;height:13px}
+.scope span{font-size:11.5px;white-space:nowrap}
+.scope:hover{color:var(--muted);background:rgba(255,255,255,.04)}
+.scope.on{background:#282D35;color:#fff}
+.scope.on span{font-weight:700}
+.scope.on .cc{color:#FF8B84}
+.scopepanel .sec:first-child{margin-top:0}
+.scopepanel .sec{margin-top:18px}
+
+.createCard{position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(229,51,47,.28);padding:17px;
+  background:
+   radial-gradient(120% 130% at 100% 0%,rgba(229,51,47,.42),transparent 58%),
+   radial-gradient(90% 100% at 0% 100%,rgba(255,106,77,.18),transparent 62%),
+   linear-gradient(180deg,#1B1E25,#12141A);cursor:pointer;transition:.18s}
+.createCard:hover{transform:translateY(-2px)}
+.createCard .cc-top{display:flex;align-items:center;gap:11px}
+.createCard .cicon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(140deg,#E5332F,#FF6647);box-shadow:0 12px 26px -14px rgba(229,51,47,1)}
+.createCard .cicon .ic{width:23px;height:23px}
+.createCard h4{margin:0;font-size:16.5px;font-weight:800;letter-spacing:.4px}
+.createCard p{margin:4px 0 0;font-size:10.5px;color:rgba(255,255,255,.6);line-height:1.6}
+.createCard .arrow{margin-left:auto;color:#FFB0A6}
+.createCard .flow{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:10px;color:var(--muted)}
+.createCard .flow s{text-decoration:none;background:rgba(255,255,255,.07);border:1px solid var(--line);
+  border-radius:7px;padding:4px 7px;white-space:nowrap}
+.createCard .flow .ar{color:var(--dim)}
+
+.reel{display:flex;gap:11px;padding:10px;border-radius:15px;border:1px solid var(--line);background:#111318;
+  margin-bottom:9px;cursor:pointer;transition:.16s}
+.reel:hover{background:#16191E}
+.thumb{width:98px;height:66px;border-radius:10px;overflow:hidden;position:relative;flex:0 0 auto;
+  background:radial-gradient(110% 90% at 40% 0%,#2A6F4A,#14251A 76%)}
+.thumb.blue{background:radial-gradient(110% 90% at 40% 0%,#33477F,#141824 76%)}
+.thumb .lines{position:absolute;inset:6px;border:1px solid rgba(255,255,255,.2)}
+.thumb .lines:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.15)}
+.thumb .dur{position:absolute;right:4px;bottom:4px;font-size:8.5px;background:rgba(0,0,0,.62);color:#fff;
+  padding:1px 4px;border-radius:3px;font-variant-numeric:tabular-nums}
+.thumb .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;
+  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;color:#fff;font-size:9px}
+.rbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.rbody .l1{display:flex;align-items:center;gap:6px}
+.rbody .l1 b{font-size:12.5px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbody .l2{font-size:10.5px;color:var(--dim);line-height:1.5}
+.rbody .l3{margin-top:auto;display:flex;align-items:center;gap:6px}
+.rbody .l3 span{font-size:10px;color:var(--dim)}
+
+/* ===================== 我的 ===================== */
+.profile{display:flex;align-items:center;gap:12px}
+.pav{width:52px;height:52px;border-radius:50%;background:linear-gradient(140deg,rgba(229,51,47,.34),rgba(229,51,47,.12));
+  border:1px solid rgba(229,51,47,.4);display:grid;place-items:center;font-size:17px;font-weight:800;color:#FFC3BD;flex:0 0 auto}
+.profile .pi{flex:1;min-width:0}
+.profile .pi b{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.profile .pi span{font-size:10.5px;color:var(--dim);display:block;margin-top:4px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+.stats3 .st{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:9px 0;text-align:center}
+.stats3 .st b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.stats3 .st span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gcell{padding:12px;border-radius:14px;border:1px solid var(--line);background:#101216;cursor:pointer;transition:.16s}
+.gcell:hover{background:#16191E}
+.gcell .gt{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.gcell .gt .ic{width:16px;height:16px;color:var(--muted)}
+.gcell .gs{font-size:10px;color:var(--dim);margin-top:5px;line-height:1.5}
+
+/* ===================== 订场向导 ===================== */
+.steps{display:flex;align-items:center;gap:6px;margin:2px 0 16px}
+.steps i{flex:1;height:3px;border-radius:3px;background:#23272E;transition:.25s}
+.steps i.on{background:linear-gradient(90deg,#E5332F,#FF7A55)}
+.wstep{display:none}
+.wstep.on{display:block;animation:in .24s ease}
+.pick{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:14px;
+  background:#101216;margin-bottom:9px;cursor:pointer;transition:.16s}
+.pick.on{border-color:rgba(229,51,47,.6);background:rgba(229,51,47,.08)}
+.pick .pk{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);flex:0 0 auto;position:relative}
+.pick.on .pk{border-color:var(--red)}
+.pick.on .pk:after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--red)}
+.pick .pi2{flex:1;min-width:0}
+.pick .pi2 b{font-size:12.5px;font-weight:700;display:block}
+.pick .pi2 span{font-size:10px;color:var(--dim);display:block;margin-top:3px}
+.slotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.slot{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 0;
+  font-size:11.5px;color:var(--txt);text-align:center;cursor:pointer;font-family:inherit;font-variant-numeric:tabular-nums}
+.slot.on{background:rgba(229,51,47,.16);border-color:rgba(229,51,47,.6);color:#FFB4AC;font-weight:700}
+.slot.dis{color:var(--dim);background:rgba(255,255,255,.02);text-decoration:line-through;cursor:not-allowed}
+.kv{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:12px}
+.kv:first-child{border-top:0;padding-top:0}
+.kv span{color:var(--dim);font-size:11px}
+.kv b{font-weight:700}
+.ticket{background:#0C0E11;border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:13px;font-size:11.5px;line-height:2}
+
+/* ===================== 球场详情 ===================== */
+.vhero{position:relative;height:186px;margin:0 -16px;overflow:hidden;
+  background:radial-gradient(110% 100% at 50% 0%,#2E7F53,#14301F 72%)}
+.vhero .pitchart{position:absolute;inset:0;opacity:.5}
+.vhero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,11,.15),rgba(8,9,11,.94))}
+.vhero .hbtn{position:absolute;top:10px;left:14px;z-index:4}
+.vhero .hbtn2{position:absolute;top:10px;right:14px;z-index:4;background:rgba(8,9,11,.5);backdrop-filter:blur(6px)}
+.vhero .vinfo{position:absolute;left:16px;right:16px;bottom:14px;z-index:4}
+.vhero .vinfo h3{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px}
+.vhero .vinfo .vrow{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:10.5px;color:rgba(255,255,255,.62)}
+.vhero .vinfo .vrow .star{color:#F3D24E}
+
+/* ===================== 本场 ===================== */
+.video{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;
+  background:radial-gradient(120% 100% at 50% 0%,#2A7A4F,#0F1F16 78%);border:1px solid var(--line)}
+.video .art{position:absolute;inset:0;opacity:.55}
+.video .top{position:absolute;left:9px;right:9px;top:9px;display:flex;align-items:center;gap:6px;z-index:3}
+.video .scorechip{display:flex;align-items:center;gap:5px;background:rgba(8,9,11,.72);border:1px solid rgba(255,255,255,.16);
+  border-radius:7px;padding:4px 8px;font-size:10px;color:#fff;backdrop-filter:blur(4px)}
+.video .scorechip b{font-size:12px;letter-spacing:.5px}
+.video .rec{display:flex;align-items:center;gap:4px;background:rgba(229,51,47,.9);border-radius:5px;padding:2px 6px;
+  font-size:9px;font-weight:700;color:#fff}
+.video .pip{position:absolute;right:9px;top:38px;width:34%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.45);background:radial-gradient(110% 100% at 50% 0%,#2A7A4F,#0F1F16);z-index:3}
+.video .pip span{position:absolute;left:3px;bottom:2px;font-size:7.5px;color:#fff;background:rgba(0,0,0,.4);padding:0 3px;border-radius:2px}
+.video .btm{position:absolute;left:9px;right:9px;bottom:9px;display:flex;align-items:center;gap:6px;z-index:3}
+.video .vseg{display:flex;background:rgba(8,9,11,.6);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:2px;gap:2px;backdrop-filter:blur(4px)}
+.video .vseg button{border:0;background:transparent;color:rgba(255,255,255,.62);font-family:inherit;font-size:9.5px;
+  padding:4px 8px;border-radius:6px;cursor:pointer}
+.video .vseg button.on{background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.video .circleme{margin-left:auto;display:flex;align-items:center;gap:5px;background:rgba(8,9,11,.6);
+  border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:5px 10px;font-size:9.5px;color:#fff;cursor:pointer}
+.danmu{position:absolute;left:10px;top:76px;display:flex;flex-direction:column;gap:4px;z-index:2;pointer-events:none}
+.danmu span{font-size:9.5px;color:rgba(255,255,255,.9);text-shadow:0 1px 4px #000;max-width:180px}
+
+/* ===================== 剪辑创作 ===================== */
+.matsrc{display:flex;gap:11px;align-items:center;padding:11px;border-radius:14px;border:1px solid var(--line);background:#101216}
+.matsrc .thumb{width:74px;height:52px}
+.matsrc .mi{flex:1;min-width:0}
+.matsrc .mi b{font-size:12px;font-weight:700;display:block}
+.matsrc .mi span{font-size:10px;color:var(--dim);display:block;margin-top:3px}
+.evt{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;
+  background:#101216;margin-bottom:7px;cursor:pointer;transition:.15s}
+.evt.on{border-color:rgba(229,51,47,.55);background:rgba(229,51,47,.09)}
+.evt .ck{width:17px;height:17px;border-radius:5px;border:1.5px solid rgba(255,255,255,.26);flex:0 0 auto;
+  display:grid;place-items:center;color:transparent}
+.evt.on .ck{background:var(--red);border-color:var(--red);color:#fff}
+.evt .ck .ic{width:11px;height:11px;stroke-width:2.6}
+.evt .et{flex:1;min-width:0}
+.evt .et b{font-size:12px;font-weight:600;display:block}
+.evt .et span{font-size:9.5px;color:var(--dim);display:block;margin-top:2px}
+.evt .em{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.timeline{position:relative;height:46px;border-radius:9px;background:#0C0E11;border:1px solid var(--line);overflow:hidden;margin-top:4px;cursor:crosshair}
+.timeline .seg{position:absolute;top:4px;bottom:14px;display:block;padding:0;border-radius:4px;border:0;
+  background:rgba(229,51,47,.30);box-shadow:inset 1px 0 0 var(--red),inset -1px 0 0 var(--red);cursor:pointer}
+.timeline .seg:after{content:"×";position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:10px;color:#FFC9C3;line-height:1}
+.timeline .seg:hover{background:rgba(229,51,47,.46)}
+.timeline .empty{position:absolute;left:0;right:0;top:0;bottom:14px;display:grid;place-items:center;font-size:9px;color:var(--dim);pointer-events:none}
+.timeline .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.timeline .tl-mark{position:absolute;bottom:2px;font-size:8px;color:#5C636D;transform:translateX(-50%)}
+.optrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:12px}
+.optrow:first-child{border-top:0}
+.sw{width:38px;height:22px;border-radius:12px;background:#2A2F37;position:relative;cursor:pointer;transition:.18s;flex:0 0 auto}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#8A9099;transition:.18s}
+.sw.on{background:rgba(229,51,47,.85)}
+.sw.on:after{left:19px;background:#fff}
+.genbar{height:6px;border-radius:6px;background:#23272E;overflow:hidden;margin-top:10px}
+.genbar s{display:block;height:100%;width:0;background:linear-gradient(90deg,#E5332F,#FF8358);transition:width .3s ease}
+/* 剪辑页常驻底栏：通栏渐隐托盘，贴在 tabbar 上沿，滚动时始终可见 */
+.dockbar{position:absolute;left:0;right:0;bottom:78px;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:18px 16px 13px;border:0;border-radius:0;
+  background:linear-gradient(to top,#08090B 0%,#08090B 70%,rgba(8,9,11,.88) 86%,rgba(8,9,11,0) 100%)}
+.dockbar .dmeta{display:flex;flex-direction:column;gap:1px;line-height:1.3}
+.dockbar .dmeta b{font-size:13px;font-weight:800;letter-spacing:.2px}
+.dockbar .dmeta span{font-size:10px;color:var(--dim)}
+.dockbar .dbtn{margin-left:auto;flex:0 0 auto;height:34px;padding:0 15px;border-radius:11px;border:0;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#E5332F,#FF6647);
+  box-shadow:0 10px 22px -13px rgba(229,51,47,1);transition:.16s}
+.dockbar .dbtn:disabled{opacity:.42;box-shadow:none;cursor:default}
+.dockbar .dbtn.ghost{margin-left:0;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--muted);
+  font-weight:600;box-shadow:none}
+.dockbar .dbtn.ghost:hover{background:rgba(255,255,255,.1)}
+.dockbar .dmeta{min-width:0}
+.dockbar .dmeta b,.dockbar .dmeta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dockbar .genbar{position:absolute;left:16px;right:16px;bottom:4px;height:3px;margin:0;border-radius:3px;background:rgba(255,255,255,.08)}
+/* 有常驻底栏的屏，正文底部统一留出托盘高度 */
+.screen[data-s="clip"],.screen[data-s="book"],.screen[data-s="export"],.screen[data-s="signup"]{padding-bottom:186px}
+.matrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:11.5px}
+.matrow:first-child{border-top:0}
+.matrow .mt{flex:1;min-width:0}
+.matrow .mt b{display:block;font-size:11.5px}
+.matrow .mt span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px}
+.matrow.on b{color:#FF8B84}
+.clipdone{border-radius:18px;padding:16px;border:1px solid rgba(63,191,127,.4);
+  background:linear-gradient(180deg,rgba(63,191,127,.12),#111318)}
+.clipdone .cdh{display:flex;align-items:center;gap:8px}
+.req{border:1px solid var(--line);background:#101216;border-radius:14px;padding:11px;margin-bottom:8px}
+.req .rh{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.req .nm{font-size:12.5px;font-weight:700}
+.req .meta{font-size:10px;color:var(--dim);margin-top:5px;line-height:1.6}
+.req .act{display:flex;gap:7px;margin-top:9px}
+.req.pass{border-color:rgba(63,191,127,.4);background:rgba(63,191,127,.07)}
+.req.no{opacity:.58}
+.emptybox{border:1px dashed var(--line2);border-radius:16px;padding:22px 14px;text-align:center}
+.emptybox b{display:block;font-size:13px}
+.emptybox span{display:block;font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.6}
+.ranges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ranges .rg{display:flex;align-items:center;gap:5px;font-size:10px;color:#FFC9C3;background:rgba(229,51,47,.14);
+  border:1px solid rgba(229,51,47,.35);border-radius:8px;padding:4px 7px;cursor:pointer}
+.ranges .rg i{font-style:normal;color:var(--dim)}
+
+/* ===================== 报名 ===================== */
+.statecard{border-radius:18px;padding:15px;border:1px solid rgba(63,191,127,.28);
+  background:linear-gradient(180deg,rgba(63,191,127,.1),rgba(18,20,24,.2)),#111318}
+.statecard.a{border-color:rgba(229,51,47,.28);background:linear-gradient(180deg,rgba(229,51,47,.1),rgba(18,20,24,.2)),#111318}
+
+/* ===================== tabbar ===================== */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;align-items:flex-start;padding-top:7px;
+  background:rgba(12,14,17,.92);border-top:1px solid rgba(255,255,255,.07);backdrop-filter:blur(14px);z-index:25}
+.tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--dim);font-family:inherit;font-size:9.5px;cursor:pointer;padding:0}
+.tab .icwrap{width:38px;height:27px;display:grid;place-items:center;border-radius:10px;transition:.18s;position:relative}
+.tab .ic{width:21px;height:21px;transition:.18s}
+.tab.active{color:#fff}
+.tab.active span{font-weight:700}
+.tab.active .icwrap{background:rgba(229,51,47,.15);color:#FF7C70}
+.tab .bdg{position:absolute;right:1px;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 0 2.5px #0C0E11}
+.homebar{width:112px;height:4.5px;border-radius:4px;background:rgba(255,255,255,.3);position:absolute;bottom:7px;left:50%;
+  transform:translateX(-50%);z-index:26;pointer-events:none}
+
+/* ===================== 弹层 / 提示 ===================== */
+.modal{position:absolute;inset:0;z-index:60;background:rgba(4,5,7,.82);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:26px}
+.modal.on{display:flex}
+.modal .mbox{width:100%;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#12141A;
+  animation:in .22s ease}
+.modal .mv{position:relative;aspect-ratio:16/10;background:radial-gradient(120% 100% at 50% 0%,#2A7A4F,#0F1F16)}
+.modal .mv .lines{position:absolute;inset:12px;border:1px solid rgba(255,255,255,.22)}
+.modal .mv .lines:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.16)}
+.modal .mv .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;
+  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.6);display:grid;place-items:center;color:#fff}
+.modal .mb{padding:13px 15px 15px}
+.modal .mb b{font-size:13px}
+.modal .mb p{margin:6px 0 0;font-size:10.5px;color:var(--dim);line-height:1.6}
+.modal .close{position:absolute;right:10px;top:10px;z-index:5;background:rgba(8,9,11,.6)}
+
+/* ===================== 播放页 ===================== */
+.player{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 100% at 50% 0%,#2A7A4F,#0F1F16);aspect-ratio:16/9}
+.player.wide-art{background:radial-gradient(110% 90% at 40% 0%,#33507F,#141824 76%)}
+.player .lines{position:absolute;inset:12px;border:1px solid rgba(255,255,255,.2)}
+.player .lines:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.14)}
+/* 示意画面：未接真实视频流，用会动的球员与球表示「正在播放」 */
+.player .scene{position:absolute;inset:12px;overflow:hidden;pointer-events:none}
+.player .scene i{position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.7)}
+.player .scene i.r{background:#FF8B84}
+.player .scene i.u{background:#8FB6FF}
+.player .scene i.b{width:5px;height:5px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.85)}
+.player .demo-tag{position:absolute;right:10px;top:10px;z-index:3;font-size:9px;color:rgba(255,255,255,.78);
+  background:rgba(8,9,11,.6);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.player.playing .scene i{animation:plDrift 3.6s ease-in-out infinite alternate}
+.player.playing .scene i:nth-child(2){animation-delay:-.7s}
+.player.playing .scene i:nth-child(3){animation-delay:-1.3s}
+.player.playing .scene i:nth-child(4){animation-delay:-2s}
+.player.playing .scene i.b{animation:plBall 2.4s linear infinite}
+@keyframes plDrift{from{transform:translate(0,0)}to{transform:translate(26px,-14px)}}
+@keyframes plBall{0%{transform:translate(0,0)}25%{transform:translate(58px,-22px)}50%{transform:translate(118px,6px)}75%{transform:translate(58px,26px)}100%{transform:translate(0,0)}}
+.player .badge-tl{position:absolute;left:10px;top:10px;display:flex;gap:5px;z-index:3}
+.player .bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;
+  background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.62);display:grid;place-items:center;color:#fff;
+  cursor:pointer;font-size:14px;z-index:4;transition:.16s}
+.player .bigplay:hover{background:rgba(229,51,47,.75);border-color:transparent}
+.player .ctrls{position:absolute;left:10px;right:10px;bottom:9px;z-index:4}
+.player .ptrack{position:relative;height:16px;cursor:pointer}
+.player .ptrack .rail{position:absolute;left:0;right:0;top:7px;height:3px;border-radius:3px;background:rgba(255,255,255,.24)}
+.player .ptrack .fill{position:absolute;left:0;top:7px;height:3px;border-radius:3px;background:linear-gradient(90deg,#E5332F,#FF8358)}
+.player .ptrack .knob{position:absolute;top:4.5px;width:8px;height:8px;border-radius:50%;background:#fff;transform:translateX(-50%);
+  box-shadow:0 0 0 2px rgba(229,51,47,.5)}
+.player .ptrack .mk{position:absolute;top:3px;width:2px;height:11px;border-radius:2px;background:rgba(255,255,255,.68);transform:translateX(-50%)}
+.player .ptrack .mk.hot{background:#FFC24D}
+.player .prow{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:9.5px;color:rgba(255,255,255,.8);
+  font-variant-numeric:tabular-nums}
+.player .prow .cm{width:22px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);
+  color:#fff;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:9px}
+.player .prow .sp{flex:1}
+.player .prow .rate{border:1px solid rgba(255,255,255,.32);border-radius:6px;padding:2px 6px;cursor:pointer;background:rgba(0,0,0,.3)}
+.ptitle{padding:11px 2px 0}
+.ptitle b{font-size:13.5px;font-weight:700;display:block}
+.ptitle span{font-size:10px;color:var(--dim);display:block;margin-top:4px;line-height:1.6}
+.jumprow{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:11.5px}
+.jumprow:first-child{border-top:0}
+.jumprow .jt{flex:1;min-width:0}
+.jumprow .jt b{display:block;font-size:11.5px;font-weight:600}
+.jumprow .jt span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px}
+.jumprow .jm{font-size:10px;color:#FF8B84;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.jumprow.on{background:rgba(229,51,47,.08);border-radius:9px;padding-left:7px;padding-right:7px}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:70;background:rgba(28,32,38,.96);
+  border:1px solid var(--line2);border-radius:12px;padding:9px 14px;font-size:11.5px;color:#fff;opacity:0;
+  pointer-events:none;transition:.24s;max-width:78%;text-align:center;line-height:1.5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===================== 消息 / 订场记录 ===================== */
+.msgrow{position:relative;cursor:pointer}
+.msgrow .tm{font-size:9.5px;color:var(--dim);line-height:1.4;text-align:right}
+.msgrow .mr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.msgrow .newtag{flex:0 0 auto}
+.bk{border-radius:16px;border:1px solid var(--line);background:#101216;padding:13px;margin-bottom:9px}
+.bk .bh{display:flex;align-items:center;gap:7px}
+.bk .bh b{font-size:12.5px;font-weight:700;flex:1;min-width:0}
+.bk .bi{font-size:10.5px;color:var(--dim);margin-top:5px;line-height:1.6}
+.bk .bf{display:flex;gap:8px;margin-top:10px}
+
+/* ===================== 分组 ===================== */
+.grow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:11.5px}
+.grow:first-child{border-top:0;padding-top:0}
+.grow b{width:18px;text-align:right;font-size:10.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.grow em{font-style:normal;font-size:9px;color:var(--dim);margin-left:auto;white-space:nowrap}
+.grow.w b{width:38px;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.2px}
+.grow.w span{font-size:11px}
+.gteam{border-radius:14px;border:1px solid var(--line);padding:11px;background:#101216}
+.gteam.red{border-color:rgba(229,51,47,.32);background:linear-gradient(180deg,rgba(229,51,47,.09),#101216)}
+.gteam.blue{border-color:rgba(76,141,255,.3);background:linear-gradient(180deg,rgba(76,141,255,.09),#101216)}
+.gteam .gt2{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;margin-bottom:8px}
+.gteam .gt2 i{width:7px;height:7px;border-radius:50%;background:var(--red);display:block}
+.gteam.blue .gt2 i{background:#4C8DFF}
+.gteam .gt2 span{margin-left:auto;font-size:9.5px;color:var(--dim);font-weight:500}
+
+/* ===================== 履历卡 ===================== */
+.resume{border-radius:20px;padding:18px;position:relative;overflow:hidden;border:1px solid rgba(229,51,47,.3);
+  background:radial-gradient(120% 120% at 90% 0%,rgba(229,51,47,.42),transparent 58%),linear-gradient(180deg,#1B1E25,#111318)}
+.resume .rh{display:flex;align-items:center;gap:12px}
+.resume .rn{font-size:19px;font-weight:800;letter-spacing:.5px}
+.resume .rsub{font-size:10px;color:rgba(255,255,255,.55);margin-top:4px}
+.resume .rno{position:absolute;right:16px;top:12px;font-size:44px;font-weight:800;color:rgba(255,255,255,.1);letter-spacing:-2px}
+.rstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.rstats div{text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:8px 0}
+.rstats b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.rstats span{display:block;font-size:9px;color:rgba(255,255,255,.45);margin-top:2px}
+
+/* ===================== 订阅 / 设置 ===================== */
+.plancard{border-radius:16px;border:1px solid var(--line);background:#101216;padding:13px;margin-bottom:9px}
+.plancard.on{border-color:rgba(229,51,47,.5);background:linear-gradient(180deg,rgba(229,51,47,.09),#101216)}
+.plancard .ph{display:flex;align-items:baseline;gap:8px}
+.plancard .ph b{font-size:13px;font-weight:700;flex:1}
+.plancard .ph .pr{font-size:15px;font-weight:800;color:#FF8B84}
+.plancard .ph .pr em{font-style:normal;font-size:9.5px;color:var(--dim);font-weight:500}
+.plancard ul{margin:8px 0 0;padding-left:15px;font-size:10.5px;color:var(--dim);line-height:1.8}
+.setrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:12px}
+.setrow:first-child{border-top:0}
+.setrow span{flex:1}
+.setrow .sw{flex:0 0 auto;width:38px}
+.setrow em{font-style:normal;font-size:10px;color:var(--dim)}
+
+/* ===================== 本场视角 ===================== */
+.video .art{transition:transform .35s ease}
+.video .art.follow{transform:scale(1.55)}
+.video .art.wide{transform:scale(1.02)}
+.video .pip{cursor:pointer}
+
+/* 角色显隐 */
+body[data-role="player"] [data-role="captain"]{display:none!important}
+body[data-role="captain"] [data-role="player"]{display:none!important}
+
+@media (max-width:900px){
+  body{flex-direction:column;padding:20px 12px;gap:20px}
+  .side{width:100%;max-width:392px}
+  .jumps{flex-direction:row;flex-wrap:wrap}
+  .jumps .sep{display:none}
+  .phone{transform:scale(.94);transform-origin:top center}
+}
+</style>
+</head>
+<body data-role="captain">
+
+<!-- ===================== 图标 ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.6v-5.8H9.6V21H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><path d="M12 3.4 19 6.1v5.6c0 4.3-2.9 7.4-7 8.9-4.1-1.5-7-4.6-7-8.9V6.1z"/><path d="m9.2 11.6 2 2 3.7-3.9"/></symbol>
+  <symbol id="i-pitch" viewBox="0 0 24 24"><rect x="3" y="5.2" width="18" height="13.6" rx="2.4"/><path d="M12 5.2v13.6"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><rect x="3.2" y="5.4" width="17.6" height="13.2" rx="3"/><path d="m10.4 9.3 4.4 2.7-4.4 2.7z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.5"/><path d="M5 20c1.3-3.7 3.9-5.5 7-5.5s5.7 1.8 7 5.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 4 4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.4 16.2V11a5.6 5.6 0 1 1 11.2 0v5.2l1.4 2H5z"/><path d="M10.2 20.4a2 2 0 0 0 3.6 0"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3.2 2.1"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="3"/><path d="M8 3.4v3.6M16 3.4v3.6M3.6 10h16.8"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6.6" cy="17.4" r="2.6"/><circle cx="6.6" cy="6.6" r="2.6"/><path d="M8.9 8.3 19 18M19 6 8.9 15.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.6 4.6L19 6.8"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.6 8.4h3.3l1.6-2.2h7l1.6 2.2h3.3v10.4H3.6z"/><circle cx="12" cy="13.4" r="3.1"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M20 4 4 11l6.4 2.6L13 20z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M5 18.6h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.6V4.4m0 0L8.2 8.2M12 4.4l3.8 3.8"/><path d="M5 13.4v6.2h14v-6.2"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.6 19.4c.9-3 3-4.6 5.6-4.6s4.7 1.6 5.6 4.6"/><path d="M15.6 6.1a2.9 2.9 0 0 1 0 5.4M16.6 14.9c2 .4 3.4 1.9 4 4.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.4 10.4V7.8a3.6 3.6 0 1 1 7.2 0v2.6"/></symbol>
+</svg>
+
+<!-- ===================== 左侧说明 ===================== -->
+<aside class="side">
+  <div class="brand">
+    <div class="mark"></div>
+    <div class="wordmark"><span class="a">丽踪</span> Reeltrac<span class="b">用户端 UI 重设计 · v2.7</span></div>
+  </div>
+  <p class="sub">7 个底部 tab 收敛为 5 个：订场收进首页，球局（下一场 + 排期）独立为「赛事」，找场独立为「场馆」。切换身份可看队长 / 队员两套待办。</p>
+
+  <h3>浏览身份</h3>
+  <div class="roleswitch">
+    <button class="on" data-role="captain" onclick="setRole('captain')">队长</button>
+    <button data-role="player" onclick="setRole('player')">队员</button>
+  </div>
+
+  <h3>页面</h3>
+  <div class="jumps">
+    <button class="on" data-go="home" onclick="tabGo('home')"><i>01</i>首页</button>
+    <button data-go="team" onclick="tabGo('team')"><i>02</i>赛事 · 下一场与排期</button>
+    <button data-go="venues" onclick="tabGo('venues')"><i>03</i>场馆</button>
+    <button data-go="reel" onclick="tabGo('reel')"><i>04</i>集锦</button>
+    <button data-go="me" onclick="tabGo('me')"><i>05</i>我的</button>
+    <div class="sep">二级页面</div>
+    <button data-go="book" onclick="go('book')"><i>→</i>订场流程（3 步）</button>
+    <button data-go="venue" onclick="go('venue')"><i>→</i>球场详情</button>
+    <button data-go="live" onclick="go('live')"><i>→</i>丽踪·本场</button>
+    <button data-go="clip" onclick="go('clip')"><i>→</i>剪辑创作</button>
+    <button data-go="play" onclick="go('play')"><i>→</i>播放页</button>
+    <button data-go="signup" onclick="go('signup')"><i>→</i>报名详情</button>
+    <button data-go="group" onclick="go('group')"><i>→</i>本场分组</button>
+    <button data-go="msg" onclick="go('msg')"><i>→</i>消息中心</button>
+    <button data-go="bookings" onclick="go('bookings')"><i>→</i>我的订场</button>
+    <button data-go="teammgr" onclick="go('teammgr')"><i>→</i>球队管理</button>
+    <button data-go="resume" onclick="go('resume')"><i>→</i>履历卡</button>
+    <button data-go="plan" onclick="go('plan')"><i>→</i>订阅与权益</button>
+    <button data-go="space" onclick="go('space')"><i>→</i>空间管理</button>
+    <button data-go="settings" onclick="go('settings')"><i>→</i>设置</button>
+    <div class="sep">三级页面</div>
+    <button data-go="approve" onclick="go('approve')"><i>›</i>报名审批</button>
+    <button data-go="export" onclick="go('export')"><i>›</i>导出申请</button>
+    <button data-go="reschedule" onclick="go('reschedule')"><i>›</i>申请改期</button>
+  </div>
+
+  <div class="foot">示例数据沿用现有 demo（城东足球公园 / 城东联队 / 陈屿）。<br>单文件原型，无后端；点按可跳转。</div>
+</aside>
+
+<!-- ===================== 手机 ===================== -->
+<div class="phone">
+  <div class="screenwrap">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="right">
+        <span class="sig"><i></i><i></i><i></i><i></i></span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <div class="screens">
+
+      <!-- ============ ① 首页 ============ -->
+      <div class="screen on" data-s="home">
+        <div class="home-head">
+          <span class="loc"><svg class="ic sm"><use href="#i-pin"/></svg>青羊区</span>
+          <span class="sp"></span>
+          <button class="iconbtn plain badge" onclick="go('msg')"><svg class="ic"><use href="#i-bell"/></svg></button>
+        </div>
+
+        <!-- 轮播 -->
+        <div class="carousel">
+          <div class="dots"><i class="on"></i><i></i><i></i></div>
+          <div class="slide s1 on">
+            <div class="lgmark"></div>
+            <div class="kick">REELTRAC</div>
+            <h1>球场已就位<br><em>只差一场球</em></h1>
+            <p>订场 · 报名 · 本场直播 · 赛后集锦</p>
+            <div class="slidestats">
+              <div><b>12 家</b>合作球场</div>
+              <div><b>30 分钟</b>赛后出片</div>
+              <div><b>7 天</b>集锦回看</div>
+            </div>
+          </div>
+          <div class="slide s2">
+            <div class="kick">合作场馆 · 距你 2.1km</div>
+            <h1>城东足球公园<br>夜场 8 折</h1>
+            <p>A2 全场 · 双目 180° + 跟拍机位 · 今晚 20:00 可订</p>
+            <div class="slidestats">
+              <div><b>¥280</b>2 小时</div>
+              <div><b>¥238</b>夜场折后</div>
+              <div><b>6 个</b>今日空档</div>
+            </div>
+          </div>
+          <div class="slide s3">
+            <div class="kick">赛后 30 分钟出片</div>
+            <h1>本场集锦<br>自动剪好</h1>
+            <p>进球 / 助攻 / 扑救事件切片，片头片尾与水印自动加</p>
+            <div class="slidestats">
+              <div><b>3 条</b>每场成片</div>
+              <div><b>15s / 60s</b>两版时长</div>
+              <div><b>一键</b>发群里</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 订场入口 -->
+        <div class="bookcard">
+          <div class="t">
+            <svg class="ic" style="color:#FF7C70"><use href="#i-cal"/></svg>
+            <b>订场</b>
+            <span class="pill r">今日 6 个时段</span>
+          </div>
+          <div class="sub">附近 12 家合作球场 · 最迟 T-2h 预订</div>
+          <div class="stepsline">
+            <span class="st"><b>1</b>选球场</span><span class="ar">›</span>
+            <span class="st"><b>2</b>选时段</span><span class="ar">›</span>
+            <span class="st"><b>3</b>发报名卡</span>
+          </div>
+          <div class="btnrow">
+            <button class="btn" onclick="go('book')">去订场</button>
+            <button class="btn ghost" style="flex:0 0 96px" onclick="go('bookings')">我的订场 2</button>
+          </div>
+        </div>
+
+        <!-- 待办 -->
+        <div class="sec" style="margin-top:16px">
+          <h3>待办<span class="pill" id="todoPill">4 条</span></h3>
+          <span class="more" onclick="toast('待办按身份自动生成：队长多看订场、分组、空间，队员多看报名、登记、回看')">按身份生成 ›</span>
+        </div>
+
+        <div class="card tight" data-role="captain">
+          <div class="li" data-todo="1" id="todoGroupRow">
+            <div class="ico r">分</div>
+            <div class="t"><b>本场待分组</b><span>报名截止 19:00 · 手工 / 锁定随机 / 全随机</span></div>
+            <button class="btn sm line" onclick="go('group')">分组</button>
+          </div>
+          <div class="li" data-todo="1" id="todoApvRow">
+            <div class="ico a">审</div>
+            <div class="t"><b>报名申请待确认 <span class="apvN" id="todoApvN">3</span></b><span>12-13 西岭青年 · 生面孔需队长放行</span></div>
+            <button class="btn sm ghost" id="todoApvBtn" onclick="go('approve')">处理</button>
+          </div>
+          <div class="li" data-todo="1">
+            <div class="ico b">订</div>
+            <div class="t"><b>12-18 场未订球场</b><span>预订截止 12-16 20:00 · 上次用 A2</span></div>
+            <button class="btn sm ghost" onclick="go('book')">订场</button>
+          </div>
+          <div class="li" data-todo="1" id="todoSpaceRow">
+            <div class="ico">存</div>
+            <div class="t"><b id="todoSpaceT">球队空间 46 / 50 GB</b><span id="todoSpaceS">92% · 达 80% 已提醒，建议导出归档</span></div>
+            <button class="btn sm ghost" id="todoSpaceBtn" onclick="go('space')">管理</button>
+          </div>
+        </div>
+
+        <div class="card tight" data-role="player">
+          <div class="li" data-todo="1">
+            <div class="ico r">报</div>
+            <div class="t"><b>今天 20:00 待报名</b><span>还剩 2 个名额 · 报名截止 19:00</span></div>
+            <button class="btn sm line" onclick="go('signup')">报名</button>
+          </div>
+          <div class="li" data-todo="1">
+            <div class="ico g">登</div>
+            <div class="t"><b>到场登记未完成</b><span>到球场后在丽踪·本场画面里点选自己</span></div>
+            <button class="btn sm ghost" onclick="go('live')">去登记</button>
+          </div>
+          <div class="li" data-todo="1">
+            <div class="ico a">看</div>
+            <div class="t"><b>11-15 回看剩 2 天</b><span>到期自动删除 · 需要就申请导出</span></div>
+            <button class="btn sm ghost" onclick="go('reel')">回看</button>
+          </div>
+          <div class="li" data-todo="1">
+            <div class="ico b">AI</div>
+            <div class="t"><b>1 条集锦待核实</b><span>26′ 关键传球判定为你，可覆盖</span></div>
+            <button class="btn sm ghost" onclick="go('reel')">查看</button>
+          </div>
+        </div>
+
+        <!-- 我的球队 -->
+        <div class="sec"><h3>我的球队</h3><span class="more" onclick="go('teammgr')">球队管理 ›</span></div>
+        <div class="card tight" onclick="go('teammgr')" style="cursor:pointer">
+          <div class="li" style="border:0;padding:0">
+            <div class="team-logo" style="width:36px;height:36px;border-radius:11px;font-size:12px">城东</div>
+            <div class="t"><b>城东联队</b><span>队长 陈屿 · 8 人 · 本周 2 场</span></div>
+            <span class="pill g">进行中</span>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ ② 球场 ============ -->
+      <div class="screen" data-s="team">
+        <div class="team-head">
+          <div class="team-logo" style="background:linear-gradient(145deg,#1F5C3E,#0E2418)">
+            <svg class="ic" style="width:19px;height:19px;color:#6FE0A5"><use href="#i-pitch"/></svg>
+          </div>
+          <div class="nm">
+            <b>城东足球公园</b>
+            <span>A2 全场 · 双目 180° + 跟拍 · 距你 2.1km</span>
+          </div>
+          <button class="iconbtn" onclick="go('venues')">
+            <svg class="ic sm"><use href="#i-pin"/></svg>
+          </button>
+        </div>
+
+        <div class="sec" style="margin:2px 0 8px">
+          <h3 style="font-size:11px;color:var(--dim)">本周 2 场 · 城东联队主场</h3>
+          <span class="more" onclick="go('teammgr')">球队管理 ›</span>
+        </div>
+
+        <!-- 下一场 -->
+        <div class="next">
+          <div class="toprow">
+            <span class="kick">下一场</span>
+            <span class="pill r"><span class="dot r"></span>今天 · A2 全场</span>
+            <span style="flex:1"></span>
+            <span class="pill">已报 12 / 14</span>
+          </div>
+
+          <div class="vs">
+            <div class="side-t"><span class="dot r"></span>城东联队</div>
+            <div class="vs-mid">VS</div>
+            <div class="side-t r"><span class="dot" style="background:#4C8DFF"></span>蓝鲸</div>
+          </div>
+
+          <div class="cdwrap">
+            <div>
+              <div class="lab">距开赛</div>
+              <div class="cd num" id="cd">00:00:00</div>
+            </div>
+            <div class="lab" style="margin-bottom:3px">20:00 开赛<br>到点自动开播</div>
+          </div>
+
+          <div class="rows">
+            <div class="rw"><svg class="ic"><use href="#i-clock"/></svg><span>今天 12.11 周五 <b>20:00–22:00</b></span></div>
+            <div class="rw"><svg class="ic"><use href="#i-pin"/></svg><span><b>城东足球公园 · A2</b> 光华大道 218 号</span>
+              <span class="navbtn" onclick="toast('已唤起导航：城东足球公园 A2 · 驾车 9 分钟 / 2.1km')"><svg class="ic" style="width:12px;height:12px"><use href="#i-nav"/></svg>导航</span>
+            </div>
+            <div class="rw"><svg class="ic"><use href="#i-people"/></svg><span>八人制 · 全额包场 · 免定金</span></div>
+          </div>
+
+          <div class="bar"><s style="width:86%"></s></div>
+          <div class="avs">
+            <span class="a red">陈</span><span class="a">李</span><span class="a">王</span><span class="a">赵</span>
+            <span class="a">周</span><span class="a more">+7</span>
+            <span class="cap">待定 2 · 请假 1</span>
+          </div>
+
+          <!-- 动作：一个主按钮 + 两个次级按钮 -->
+          <div class="act-row">
+            <button class="act ghost" onclick="leaveAsk()">
+              <svg class="ic"><use href="#i-close"/></svg>请假
+            </button>
+            <button class="act primary" onclick="go('signup')">
+              <svg class="ic"><use href="#i-plus"/></svg>报名
+            </button>
+            <button class="act ghost" onclick="go('live')">
+              <svg class="ic"><use href="#i-play"/></svg>看本场
+            </button>
+          </div>
+        </div>
+
+        <!-- 排期 -->
+        <div class="sec">
+          <h3>比赛排期</h3>
+          <span class="more" onclick="toast('排期按开赛时间顺序排列，日期分组显示；已结束的场次按 7 天保留回看')">规则 ›</span>
+        </div>
+        <div class="seg" style="margin-bottom:9px">
+          <button class="on" onclick="setSchedView('all',this)">全部</button>
+          <button onclick="setSchedView('mine',this)">我报名的</button>
+          <button onclick="setSchedView('todo',this)">待处理</button>
+        </div>
+        <div class="daybar">
+          <button class="chip on" onclick="filtDay('all',this)"><b>全部</b><span>5 场</span></button>
+          <button class="chip" onclick="filtDay('12.11',this)"><b>12.11</b><span>今天</span></button>
+          <button class="chip" onclick="filtDay('12.13',this)"><b>12.13</b><span>周日</span></button>
+          <button class="chip" onclick="filtDay('12.15',this)"><b>12.15</b><span>周二</span></button>
+          <button class="chip" onclick="filtDay('12.18',this)"><b>12.18</b><span>周五</span></button>
+        </div>
+
+        <div class="sched-day" data-day="12.11">
+          <div class="daygrp">
+            <div class="dayhd"><b>12.11 周五</b><span>今天</span></div>
+            <div class="match" data-set="mine" onclick="go('signup')">
+              <div class="tm"><b>20:00</b><span>今天</span></div>
+              <div class="bd">
+                <div class="l1"><b>城东联队 vs 蓝鲸</b><span class="pill r">待开赛</span></div>
+                <div class="l2">城东足球公园 · A2 全场 · 八人制</div>
+                <div class="l3"><span class="cap">已报 12/14 · 待定 2</span><span style="flex:1"></span><span class="pill b">丽踪·本场</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sched-day" data-day="12.13">
+          <div class="daygrp">
+            <div class="dayhd"><b>12.13 周日</b><span>报名中</span></div>
+            <div class="match" data-set="mine,todo" onclick="go('signup')">
+              <div class="tm"><b>19:00</b><span>周日</span></div>
+              <div class="bd">
+                <div class="l1"><b>城东联队 vs 西岭青年</b><span class="pill a">报名中</span></div>
+                <div class="l2">西岭体育中心 · 1 号场 · 十一人制</div>
+                <div class="l3"><span class="cap">已报 9/16 · 截止 12.12 12:00</span><span style="flex:1"></span><span class="pill">无队长</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sched-day" data-day="12.15">
+          <div class="daygrp">
+            <div class="dayhd"><b>12.15 周二</b><span>队内</span></div>
+            <div class="match" data-set="mine" onclick="go('signup')">
+              <div class="tm"><b>20:00</b><span>周二</span></div>
+              <div class="bd">
+                <div class="l1"><b>队内训练赛</b><span class="pill">半场局</span></div>
+                <div class="l2">城东足球公园 · A2 半场 · 免分队</div>
+                <div class="l3"><span class="cap">已报 15/16 · 只登记到场</span><span style="flex:1"></span><span class="pill b">丽踪·本场</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sched-day" data-day="12.18">
+          <div class="daygrp">
+            <div class="dayhd"><b>12.18 周五</b><span>未订场</span></div>
+            <div class="match" data-set="todo" onclick="go('book')">
+              <div class="tm"><b>20:30</b><span>周五</span></div>
+              <div class="bd">
+                <div class="l1"><b>城东联队 vs 高新联</b><span class="pill r">待订场</span></div>
+                <div class="l2">场地未定 · 上次 城东 A2 · 八人制</div>
+                <div class="l3"><span class="cap">订场后自动生成报名卡</span><span style="flex:1"></span><span class="pill">截止 12.16</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sched-day" data-day="12.09">
+          <div class="daygrp">
+            <div class="dayhd"><b>12.09 周三</b><span>已结束</span></div>
+            <div class="match" data-set="mine" onclick="go('reel')">
+              <div class="tm"><b>20:00</b><span>周三</span></div>
+              <div class="bd">
+                <div class="l1"><b>城东联队 vs 金沙遗址</b><span class="pill g">3 : 2</span></div>
+                <div class="l2">金沙遗址球场 · B1 · 回看剩 5 天</div>
+                <div class="l3"><span class="cap">集锦 3 条 · 高光 9 张</span><span style="flex:1"></span><span class="pill b">去回看</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="emptybox" id="schedEmpty" style="display:none;margin-top:10px">
+          <b>这个筛选下没有场次</b>
+          <span>换个日期看看，或点「全部」恢复</span>
+        </div>
+      </div>
+
+      <!-- ============ ③ 场馆 ============ -->
+      <div class="screen" data-s="venues">
+        <div class="navbar"><h2>场馆</h2><span class="s">附近 12 家合作</span></div>
+
+        <div class="searchbar">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="vSearch" placeholder="搜球场名、商圈或地铁站" oninput="vSearch(this.value)">
+          <span class="loc"><svg class="ic sm" style="width:13px;height:13px"><use href="#i-pin"/></svg>青羊</span>
+        </div>
+
+        <div class="filters">
+          <button class="fchip on">距离最近</button>
+          <button class="fchip" onclick="toast('已筛选：有丽踪机位（双目 + 跟拍）的 7 家')">有丽踪机位</button>
+          <button class="fchip" onclick="toast('已筛选：今晚 20:00 还有空场')">今晚可订</button>
+          <button class="fchip" onclick="toast('价格从低到高')">价格</button>
+          <button class="fchip" onclick="toast('只看八人制 / 十一人制全场')">全场</button>
+        </div>
+
+        <button class="mapbar" id="mapBar" onclick="toggleMap()">
+          <svg class="ic"><use href="#i-pin"/></svg>
+          <span>青羊区 · <b>12 家合作球场</b></span>
+          <span class="tog"><span id="mapTogTxt">展开地图</span><svg class="ic"><use href="#i-right"/></svg></span>
+        </button>
+
+        <div class="map" id="venueMap" style="display:none">
+          <div class="mpin" style="left:28%;top:56%"><span class="pd"></span><span class="pl">城东 2.1km</span></div>
+          <div class="mpin" style="left:62%;top:38%"><span class="pd"></span><span class="pl">金沙 1.4km</span></div>
+          <div class="mpin" style="left:52%;top:74%"><span class="pd"></span><span class="pl">西岭 3.6km</span></div>
+          <span class="mlabel">青羊区 · 12 家合作球场</span>
+        </div>
+
+        <div class="emptybox" id="vEmpty" style="display:none;margin-bottom:10px">
+          <b>没有匹配的球场</b>
+          <span>换个关键词试试，或清空搜索看全部 12 家。</span>
+          <button class="btn sm ghost" style="margin-top:10px" onclick="vSearch('')">清空搜索</button>
+        </div>
+
+        <div class="vcard" onclick="go('venue')">
+          <div class="vcover">
+            <div class="lines"></div><span class="tagm">A2 全场</span>
+          </div>
+          <div class="vbody">
+            <div class="nm">城东足球公园<svg class="ic"><use href="#i-right"/></svg></div>
+            <div class="meta">光华大道一段 218 号 · 2.1km · 评分 4.8</div>
+            <div class="tags"><i>双目 180°</i><i>跟拍 PTZ</i><i>夜场灯光</i></div>
+            <div class="btm"><span class="price">¥280<em>/2h 起</em></span><span class="slots">今晚可订 3 个时段</span></div>
+          </div>
+        </div>
+
+        <div class="vcard" onclick="go('venue')">
+          <div class="vcover" style="background:radial-gradient(110% 90% at 50% 0%,#2B6E7A,#12333A 74%)">
+            <div class="lines"></div><span class="tagm">B1 半场</span>
+          </div>
+          <div class="vbody">
+            <div class="nm">金沙遗址球场<svg class="ic"><use href="#i-right"/></svg></div>
+            <div class="meta">青羊大道 12 号 · 1.4km · 评分 4.6</div>
+            <div class="tags"><i>双目 180°</i><i>笼式围网</i></div>
+            <div class="btm"><span class="price">¥160<em>/2h 起</em></span><span class="slots">今晚可订 5 个时段</span></div>
+          </div>
+        </div>
+
+        <div class="vcard" onclick="go('venue')">
+          <div class="vcover" style="background:radial-gradient(110% 90% at 50% 0%,#4A6E2B,#1E3312 74%)">
+            <div class="lines"></div><span class="tagm">1 号场</span>
+          </div>
+          <div class="vbody">
+            <div class="nm">西岭体育中心<svg class="ic"><use href="#i-right"/></svg></div>
+            <div class="meta">西岭路 66 号 · 3.6km · 评分 4.7</div>
+            <div class="tags"><i>双目 180°</i><i>跟拍 PTZ</i><i>十一人制</i></div>
+            <div class="btm"><span class="price">¥520<em>/2h 起</em></span><span class="slots">周六可订 2 个时段</span></div>
+          </div>
+        </div>
+
+        <div class="vcard" onclick="go('venue')">
+          <div class="vcover" style="background:radial-gradient(110% 90% at 50% 0%,#3A4A86,#141A2C 74%)">
+            <div class="lines"></div><span class="tagm">5F 笼式</span>
+          </div>
+          <div class="vbody">
+            <div class="nm">高新天街 5F 笼式<svg class="ic"><use href="#i-right"/></svg></div>
+            <div class="meta">天府五街 199 号 · 4.8km · 评分 4.5</div>
+            <div class="tags"><i>双目 180°</i><i>室内恒温</i></div>
+            <div class="btm"><span class="price">¥220<em>/2h 起</em></span><span class="slots">今晚可订 1 个时段</span></div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:4px">无机位的球场也能订，但没有丽踪·本场与集锦；登记需求会进入运营的投放评估，登记≠预约。</div>
+      </div>
+
+      <!-- ============ ④ 集锦 ============ -->
+      <div class="screen" data-s="reel">
+        <div class="navbar"><h2>集锦</h2><span class="s">回看保留 7 天</span></div>
+
+        <!-- 剪辑创作：单一入口，页面第一动作 -->
+        <div class="createCard" onclick="go('clip')">
+          <div class="cc-top">
+            <div class="cicon"><svg class="ic"><use href="#i-scissors"/></svg></div>
+            <div>
+              <h4>剪辑创作</h4>
+              <p>挑片段、框时段，AI 轻剪自动出片</p>
+            </div>
+            <svg class="ic arrow"><use href="#i-right"/></svg>
+          </div>
+          <div class="flow">
+            <s>选素材</s><span class="ar">›</span>
+            <s>按事件 / 框选</s><span class="ar">›</span>
+            <s>片头片尾 · 水印</s><span class="ar">›</span>
+            <s>进球队集锦</s>
+          </div>
+        </div>
+
+        <!-- 范围筛选：扁条，只切内容区 -->
+        <div class="scope-row">
+          <button class="scope" data-scope="mine" onclick="setScope('mine',this)">
+            <span class="cc"><svg class="ic"><use href="#i-user"/></svg></span><span>我的</span>
+          </button>
+          <button class="scope on" data-scope="match" onclick="setScope('match',this)">
+            <span class="cc"><svg class="ic"><use href="#i-play"/></svg></span><span>本场</span>
+          </button>
+          <button class="scope" data-scope="team" onclick="setScope('team',this)">
+            <span class="cc"><svg class="ic"><use href="#i-team"/></svg></span><span>球队</span>
+          </button>
+        </div>
+
+        <!-- 我的 -->
+        <div class="scopepanel" data-panel="mine" style="display:none">
+          <div class="sec"><h3>我的集锦</h3><span class="more">仅本人可见 ›</span></div>
+          <div class="reel" onclick="play('12′ 进球 · 0:38')">
+            <div class="thumb"><div class="lines"></div><div class="pl">▶</div><span class="dur">0:38</span></div>
+            <div class="rbody">
+              <div class="l1"><b>12′ 进球</b><span class="pill g">已确认</span></div>
+              <div class="l2">12.09 城东 vs 金沙 · 1080P · 带昵称尾号水印</div>
+              <div class="l3"><span>一次性令牌分享</span><span style="flex:1"></span><span>剩 5 天</span></div>
+            </div>
+          </div>
+          <div class="reel" onclick="play('26′ 关键传球 · 0:22')">
+            <div class="thumb blue"><div class="lines"></div><div class="pl">▶</div><span class="dur">0:22</span></div>
+            <div class="rbody">
+              <div class="l1"><b>26′ 关键传球</b><span class="pill a">AI 判定待核实</span></div>
+              <div class="l2">判定归你 · 不对可手工圈定重生成（单场 2 次）</div>
+              <div class="l3"><span>快通道出片</span></div>
+            </div>
+          </div>
+          <div class="reel" onclick="play('44′ 进球 · 0:41')">
+            <div class="thumb"><div class="lines"></div><div class="pl">▶</div><span class="dur">0:41</span></div>
+            <div class="rbody">
+              <div class="l1"><b>44′ 进球</b><span class="pill g">已确认</span></div>
+              <div class="l2">12.09 城东 vs 金沙 · 1080P</div>
+              <div class="l3"><span>已进个人档案</span></div>
+            </div>
+          </div>
+          <div class="note" style="margin-top:4px">个人集锦只用一次性令牌打开，不生成长期链接；撤回授权后 24 小时内下架。</div>
+        </div>
+
+        <!-- 本场 -->
+        <div class="scopepanel" data-panel="match">
+          <div class="sec"><h3>12.09 城东 vs 金沙</h3><span class="more" onclick="toast('整场录像 2 小时 04 分，回看剩 5 天，到期自动删除')">全场回看 ›</span></div>
+          <div class="reel" onclick="play('全场回看 · 2:04:00')">
+            <div class="thumb"><div class="lines"></div><div class="pl">▶</div><span class="dur">2:04</span></div>
+            <div class="rbody">
+              <div class="l1"><b>全场回看</b><span class="pill a">剩 5 天</span></div>
+              <div class="l2">1080P · 已打码 2 处（散客 1 / 观众区 1）</div>
+              <div class="l3"><span>队内观看</span><span style="flex:1"></span><span>导出 3 次/月</span></div>
+            </div>
+          </div>
+          <div class="reel" onclick="play('本场进球合集 · 1:12')">
+            <div class="thumb"><div class="lines"></div><div class="pl">▶</div><span class="dur">1:12</span></div>
+            <div class="rbody">
+              <div class="l1"><b>本场进球合集</b><span class="pill g">可看</span></div>
+              <div class="l2">3 个进球 · 自动切片 · 片头片尾已加</div>
+              <div class="l3"><span>队级成片</span></div>
+            </div>
+          </div>
+          <div class="reel" onclick="play('门将扑救集锦 · 0:58')">
+            <div class="thumb blue"><div class="lines"></div><div class="pl">▶</div><span class="dur">0:58</span></div>
+            <div class="rbody">
+              <div class="l1"><b>门将扑救集锦</b><span class="pill g">可看</span></div>
+              <div class="l2">4 次扑救 · 含 63′ 单刀封堵</div>
+              <div class="l3"><span>队级成片</span></div>
+            </div>
+          </div>
+          <div class="sec"><h3>高光照片</h3><span class="more" onclick="toast('本场抓拍 42 张，已筛 9 张（4K 静帧）')">全部 42 张 ›</span></div>
+          <div class="card tight" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+            <div class="thumb" style="width:100%;height:64px"><div class="lines"></div><span class="dur">12′</span></div>
+            <div class="thumb" style="width:100%;height:64px;background:radial-gradient(110% 90% at 40% 0%,#33507F,#141824 76%)"><div class="lines"></div><span class="dur">44′</span></div>
+            <div class="thumb" style="width:100%;height:64px"><div class="lines"></div><span class="dur">58′</span></div>
+          </div>
+        </div>
+
+        <!-- 球队 -->
+        <div class="scopepanel" data-panel="team" style="display:none">
+          <div class="sec"><h3>球队集锦</h3><span class="more">队内观看 ›</span></div>
+          <div class="reel" onclick="play('开场 15 秒 · 0:15')">
+            <div class="thumb"><div class="lines"></div><div class="pl">▶</div><span class="dur">0:15</span></div>
+            <div class="rbody">
+              <div class="l1"><b>开场 15 秒</b><span class="pill">队级</span></div>
+              <div class="l2">12.09 · 带平台标识与队徽</div>
+              <div class="l3"><span>剩 5 天</span></div>
+            </div>
+          </div>
+          <div class="reel" onclick="play('本场进球合集 · 1:12')">
+            <div class="thumb"><div class="lines"></div><div class="pl">▶</div><span class="dur">1:12</span></div>
+            <div class="rbody">
+              <div class="l1"><b>本场进球合集</b><span class="pill">队级</span></div>
+              <div class="l2">3 个进球 · 45 秒快剪版已出</div>
+              <div class="l3"><span>剩 5 天</span></div>
+            </div>
+          </div>
+          <div class="reel" onclick="play('门将扑救集锦 · 0:58')">
+            <div class="thumb blue"><div class="lines"></div><div class="pl">▶</div><span class="dur">0:58</span></div>
+            <div class="rbody">
+              <div class="l1"><b>门将扑救集锦</b><span class="pill">队级</span></div>
+              <div class="l2">4 次扑救 · 自动抓拍同步</div>
+              <div class="l3"><span>剩 5 天</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><button class="btn ghost" onclick="go('export')">队长申请导出 · 3 次/月</button></div>
+          <div class="note" style="margin-top:10px">球队集锦与录像同期保留 7 天，到期一起删除；队内观看，不开放队友自由下载与转发。</div>
+        </div>
+      </div>
+
+      <!-- ============ ⑤ 我的 ============ -->
+      <div class="screen" data-s="me">
+        <div class="navbar"><h2>我的</h2><button class="iconbtn plain" onclick="go('settings')"><svg class="ic"><use href="#i-more"/></svg></button></div>
+
+        <div class="card">
+          <div class="profile">
+            <div class="pav">陈</div>
+            <div class="pi">
+              <b>陈屿 <span class="pill r" data-role="captain">队长</span><span class="pill b">10 号 · 中场</span></b>
+              <span>城东联队 · 资料完整度 82%</span>
+            </div>
+            <button class="btn sm ghost" onclick="toast('个人资料：身高、惯用脚、位置、头像 · 补全后 AI 识别更准')">编辑</button>
+          </div>
+          <div class="bar"><s class="g" style="width:82%"></s></div>
+          <div class="stats3">
+            <div class="st"><b>36</b><span>出场</span></div>
+            <div class="st"><b style="color:#FF8B84">58</b><span>进球</span></div>
+            <div class="st"><b>61%</b><span>胜率</span></div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>球队与资产</h3><span class="more" onclick="go('teammgr')">球队管理 ›</span></div>
+        <div class="grid2">
+          <div class="gcell" onclick="go('teammgr')">
+            <div class="gt"><svg class="ic"><use href="#i-people"/></svg>球队管理</div>
+            <div class="gs">号码表 · 邀请队员</div>
+          </div>
+          <div class="gcell" onclick="go('resume')">
+            <div class="gt"><svg class="ic"><use href="#i-export"/></svg>履历卡</div>
+            <div class="gs">36 场 · 58 球</div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>订阅与权益</h3><span class="more" onclick="go('plan')">全部权益 ›</span></div>
+        <div class="card tight">
+          <div class="li" onclick="go('plan')" style="border:0;padding:0;cursor:pointer">
+            <div class="ico r">卡</div>
+            <div class="t"><b>个人月卡<span class="pill g" style="margin-left:6px">剩 18 天</span></b><span>不限场次 · 30 GB · 已用 3 次导出</span></div>
+            <b style="font-size:13.5px;color:#FF8B84">¥129<span style="font-size:9.5px;color:var(--dim);font-weight:500">/月</span></b>
+            <svg class="ic sm dim" style="margin-left:7px"><use href="#i-right"/></svg>
+          </div>
+        </div>
+
+        <div class="sec"><h3>存储空间</h3><span class="more" onclick="go('space')">管理 ›</span></div>
+        <div class="card tight" data-role="captain" onclick="go('space')" style="cursor:pointer">
+          <div class="kv"><span>球队空间（队长管理）</span><b id="meTeamUsed">46 / 50 GB</b></div>
+          <div class="bar" style="margin-top:0"><s id="meTeamBar" style="width:92%"></s></div>
+          <div style="font-size:10px;color:var(--amber);margin-top:7px" id="meTeamTip">92% · 已提醒，建议导出归档或升级</div>
+        </div>
+        <div class="card tight" style="margin-top:8px">
+          <div class="kv"><span>个人空间</span><b>3 / 5 GB</b></div>
+          <div class="bar" style="margin-top:0"><s class="g" style="width:60%"></s></div>
+          <div style="font-size:10px;color:var(--dim);margin-top:7px">个人集锦与高光 · 月卡升到 30 GB</div>
+        </div>
+
+        <div class="sec"><h3>其他</h3></div>
+        <div class="card tight">
+          <div class="li" onclick="go('settings')" style="cursor:pointer">
+            <div class="ico">通</div><div class="t"><b>通知设置</b><span>报名递补 · 开赛提醒 · 出片提醒</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="go('settings')" style="cursor:pointer">
+            <div class="ico">私</div><div class="t"><b>隐私与授权</b><span>一次性令牌 · 撤回授权 · 删除素材</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="go('settings')" style="cursor:pointer">
+            <div class="ico">关</div><div class="t"><b>关于丽踪</b><span>v2.0.0 · 用户端原型</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 订场流程 ============ -->
+      <div class="screen" data-s="book" data-parent="home">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>发起球局</h2>
+          <span class="s">无定金 · 场馆确认后生效</span>
+        </div>
+
+        <div class="steps"><i class="on"></i><i></i><i></i></div>
+
+        <!-- step 1 -->
+        <div class="wstep on">
+          <div class="sec" style="margin-top:0"><h3>STEP 1 · 选球场</h3><span class="more" onclick="toast('按距离 / 价格 / 机位筛选')">筛选 ›</span></div>
+          <div class="pick on" onclick="pickVenue(this)">
+            <span class="pk"></span>
+            <div class="pi2"><b>城东足球公园 · A2</b><span>2.1km · 双目 180° + 跟拍 · ¥280/2h</span></div>
+            <span class="pill g">常去</span>
+          </div>
+          <div class="pick" onclick="pickVenue(this)">
+            <span class="pk"></span>
+            <div class="pi2"><b>金沙遗址球场 · B1 半场</b><span>1.4km · 双目 180° · ¥160/2h</span></div>
+            <span class="pill">半场</span>
+          </div>
+          <div class="pick" onclick="pickVenue(this)">
+            <span class="pk"></span>
+            <div class="pi2"><b>西岭体育中心 · 1 号场</b><span>3.6km · 双目 + 跟拍 · ¥520/2h</span></div>
+            <span class="pill">十一人</span>
+          </div>
+          <div class="note">线上预约不付定金；提交后时段显示「申请中」，场馆确认才生成报名卡。</div>
+        </div>
+
+        <!-- step 2 -->
+        <div class="wstep">
+          <div class="sec" style="margin-top:0"><h3>STEP 2 · 选日期与时段</h3></div>
+          <div class="seg" style="margin-bottom:9px">
+            <button class="on">今天 12.11</button>
+            <button onclick="toast('明天 12.12 周六')">12.12</button>
+            <button onclick="toast('12.13 周日')">12.13</button>
+          </div>
+          <div class="seg" style="margin-bottom:11px">
+            <button class="on">A2 全场</button>
+            <button onclick="toast('A1 全场')">A1</button>
+            <button onclick="toast('B1 半场：只锁一侧，价格 55%')">B1 半场</button>
+          </div>
+          <div class="card tight">
+            <div class="row" style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--dim)">
+              <span>可订时段</span><span>灰色为已订</span>
+            </div>
+            <div class="slotgrid">
+              <button class="slot dis">14:00</button>
+              <button class="slot dis">16:00</button>
+              <button class="slot on" onclick="pickSlot(this)">18:00</button>
+              <button class="slot" onclick="pickSlot(this)">20:00</button>
+              <button class="slot" onclick="pickSlot(this)">22:00</button>
+              <button class="slot dis">00:00</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px">
+              <span style="color:var(--dim)">赛制</span>
+              <span><span class="pill r">八人制</span> <span class="pill">五人制</span></span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px">
+              <span style="color:var(--dim)">报名上限</span>
+              <span><span class="pill">14 人</span> <span class="pill r">16 人</span></span>
+            </div>
+          </div>
+          <div class="note" style="margin-top:10px">最迟预定 T-2h；取消截止 T-24h，过点取消只留协商记录，不释放时段。</div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="wstep">
+          <div class="sec" style="margin-top:0"><h3>STEP 3 · 确认与发报名卡</h3></div>
+          <div class="card tight" style="margin-bottom:10px">
+            <div class="kv"><span>球场</span><b>城东足球公园 · A2</b></div>
+            <div class="kv"><span>时间</span><b>今天 12.11 18:00–20:00</b></div>
+            <div class="kv"><span>赛制 / 名额</span><b>八人制 · 16 人</b></div>
+            <div class="kv"><span>场地费</span><b>¥280 · 场馆自收</b></div>
+            <div class="kv"><span>影像服务</span><b>¥68 / 场（可选）</b></div>
+          </div>
+          <div class="note" style="margin-top:10px">提交后待场馆确认，期间别人看到时段为「申请中」；确认成功才生成报名卡，拒绝会记录原因。</div>
+        </div>
+
+        <!-- 提交成功态 -->
+        <div id="bookDone" style="display:none">
+          <div class="card" style="border-color:rgba(63,191,127,.4);background:linear-gradient(180deg,rgba(63,191,127,.1),#111318)">
+            <div style="display:flex;align-items:center;gap:8px">
+              <b style="font-size:14px;flex:1">预约已提交</b>
+              <span class="pill g">待场馆确认</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.7">
+              城东足球公园 · A2 · 今天 12.11 18:00–20:00<br>
+              场馆通常 30 分钟内确认，结果会推给你
+            </div>
+            <div class="note" style="margin-top:9px">报名卡预览：12.11 18:00 · A2 八人制 · 上限 16 · 点开即报名</div>
+            <div class="btnrow" style="margin-top:10px">
+              <button class="btn ghost" onclick="toast('报名卡链接已复制，24 小时有效')">复制链接</button>
+              <button class="btn" onclick="tabGo('team')">发到球队群</button>
+            </div>
+          </div>
+          <div class="btnrow"><button class="btn ghost" onclick="go('bookings')">查看我的订场</button></div>
+        </div>
+      </div>
+
+      <!-- ============ 球场详情 ============ -->
+      <div class="screen" data-s="venue" data-parent="venues">
+        <div class="vhero">
+          <div class="pitchart">
+            <div style="position:absolute;inset:24px;border:1px solid rgba(255,255,255,.3)"></div>
+            <div style="position:absolute;left:50%;top:24px;bottom:24px;width:1px;background:rgba(255,255,255,.24)"></div>
+            <div style="position:absolute;left:50%;top:50%;width:64px;height:64px;border:1px solid rgba(255,255,255,.22);border-radius:50%;transform:translate(-50%,-50%)"></div>
+          </div>
+          <button class="iconbtn plain hbtn" onclick="back()" style="background:rgba(8,9,11,.5)"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <button class="iconbtn plain hbtn2" onclick="toast('已收藏：城东足球公园')"><svg class="ic sm"><use href="#i-share"/></svg></button>
+          <div class="vinfo">
+            <h3>城东足球公园</h3>
+            <div class="vrow"><span class="star">★ 4.8</span><span>·</span><span>2.1km</span><span>·</span><span>青羊区光华大道一段 218 号</span></div>
+            <div class="vrow" style="margin-top:5px"><span class="pill g">合作中</span><span class="pill b">双目 180°</span><span class="pill b">跟拍 PTZ</span></div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>场地与时段</h3><span class="more">今天 12.11 ›</span></div>
+        <div class="card tight">
+          <div class="seg" style="margin-bottom:10px">
+            <button class="on">A1 全场</button>
+            <button onclick="toast('A2 全场 · 已订 3 个时段')">A2</button>
+            <button onclick="toast('B1 半场 · 只锁一侧，价格 55%')">B1 半场</button>
+          </div>
+          <div class="slotgrid">
+            <button class="slot dis">14:00</button>
+            <button class="slot dis">16:00</button>
+            <button class="slot on" onclick="pickSlot(this)">18:00</button>
+            <button class="slot" onclick="pickSlot(this)">20:00</button>
+            <button class="slot" onclick="pickSlot(this)">22:00</button>
+            <button class="slot dis">00:00</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:var(--dim)">
+            <span class="pill g">可订</span><span class="pill r">选中</span><span class="pill">已订</span>
+          </div>
+        </div>
+
+        <div class="sec"><h3>机位与画面</h3><span class="more" onclick="toast('安装标准：长边中线 6–8m、俯角 15–25°、PTZ 同杆 ≤3m')">标准 ›</span></div>
+        <div class="card tight">
+          <div class="li"><div class="ico b">双</div><div class="t"><b>180° 双目 · 中线高处</b><span>覆盖全场，提供全景与导演视角</span></div><span class="pill g">已部署</span></div>
+          <div class="li"><div class="ico b">跟</div><div class="t"><b>球机 PTZ · 同杆</b><span>锁定球心特写，做插入素材</span></div><span class="pill g">已部署</span></div>
+          <div class="li"><div class="ico">录</div><div class="t"><b>录制与剪辑</b><span>到点自动开录，赛后 30 分钟出片</span></div><span class="pill">7 天</span></div>
+        </div>
+
+        <div class="sec"><h3>场馆信息</h3></div>
+        <div class="card tight">
+          <div class="kv"><span>营业时间</span><b>08:00 – 23:30</b></div>
+          <div class="kv"><span>场地</span><b>A1 / A2 全场 · B1 半场</b></div>
+          <div class="kv"><span>停车</span><b>园区内 40 个车位</b></div>
+          <div class="kv"><span>联系电话</span><b>028-8888 1234</b></div>
+        </div>
+
+        <div class="sec"><h3>队友评价</h3><span class="more" onclick="toast('共 126 条评价 · 只看有录像的场次')">4.8 · 126 条 ›</span></div>
+        <div class="card tight">
+          <div class="li">
+            <div class="ico g">陈</div>
+            <div class="t"><b>陈屿 · 5.0</b><span>机位在中线，回放能看清传球线路，赛后 30 分钟就出片了</span></div>
+          </div>
+          <div class="li">
+            <div class="ico">周</div>
+            <div class="t"><b>周然 · 4.5</b><span>A2 夜场灯略暗，22:00 后隔壁场有点吵</span></div>
+          </div>
+          <div class="li">
+            <div class="ico">林</div>
+            <div class="t"><b>林墨 · 5.0</b><span>停车方便，换衣间干净，前台能借球</span></div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>场馆规则</h3></div>
+        <div class="card tight">
+          <div class="kv"><span>取消</span><b>T-24h 免费 · 24h 内 30%</b></div>
+          <div class="kv"><span>迟到</span><b>超 15 分钟视为开场，不延时</b></div>
+          <div class="kv"><span>雨天</span><b>可全额退或改期</b></div>
+          <div class="kv"><span>装备</span><b>限 TF / AG，谢绝金属钉</b></div>
+        </div>
+
+        <div class="btnrow" style="margin-top:16px">
+          <button class="btn ghost" style="flex:0 0 112px" onclick="toast('已唤起导航：城东足球公园 · 驾车 9 分钟')">导航</button>
+          <button class="btn" onclick="go('book')">¥280 起 · 去订场</button>
+        </div>
+      </div>
+
+      <!-- ============ 丽踪·本场 ============ -->
+      <div class="screen" data-s="live" data-parent="team">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>丽踪·本场</h2>
+          <span class="s">队内可见</span>
+          <button class="iconbtn plain" onclick="toast('只能邀请队友登记，不能转发画面本身')"><svg class="ic sm"><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="video">
+          <div class="art" id="videoArt">
+            <div style="position:absolute;inset:18px;border:1px solid rgba(255,255,255,.22)"></div>
+            <div style="position:absolute;left:50%;top:18px;bottom:18px;width:1px;background:rgba(255,255,255,.16)"></div>
+            <div style="position:absolute;left:50%;top:50%;width:52px;height:52px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:translate(-50%,-50%)"></div>
+          </div>
+          <div class="top">
+            <div class="scorechip"><span class="dot r"></span>城东联队 <b>2 : 1</b> 蓝鲸<span class="dot" style="background:#4C8DFF"></span></div>
+            <div class="rec">● 42′</div>
+            <span style="flex:1"></span>
+            <span class="pill" style="background:rgba(8,9,11,.6);font-size:9px">1080P</span>
+          </div>
+          <div class="pip" onclick="this.style.display='none';toast('已隐藏画中画，点视角可恢复')"><span>跟拍 · PTZ</span></div>
+          <div class="danmu" id="danmu"><span>周然：传中！</span><span>李赫：这扑救牛</span></div>
+          <div class="btm">
+            <div class="vseg" id="vseg">
+              <button class="on" onclick="setCam('dir',this)">导演</button>
+              <button onclick="setCam('wide',this)">全景</button>
+              <button onclick="setCam('follow',this)">跟拍</button>
+            </div>
+            <button class="circleme" onclick="regMe(this)">⊙ 圈选我是</button>
+          </div>
+        </div>
+
+        <div class="sec"><h3>比分与到场</h3><span class="more" onclick="toast('比分层、持球号码可开关，样式参考正式转播')">信息层开 ›</span></div>
+        <div class="card tight">
+          <div class="kv"><span>比分</span><b>城东联队 2 : 1 蓝鲸 · 下半场 42′</b></div>
+          <div class="kv"><span>进球</span><b>张野 12′ / 44′ · 对方 31′</b></div>
+          <div class="kv"><span>到场登记</span><b style="color:#79DFA9">12 / 14 已登记</b></div>
+          <div class="li" style="margin-top:6px">
+            <div class="ico g">我</div>
+            <div class="t"><b>陈屿 · 10 号</b><span>20:03 登记成功 · 中点选画面</span></div>
+            <span class="pill g">已到场</span>
+          </div>
+          <div class="li">
+            <div class="ico a">AI</div>
+            <div class="t"><b>李轩 · 7 号</b><span>未登记，系统按画面识别自动判定</span></div>
+            <span class="pill a">AI 判定</span>
+          </div>
+          <div class="li">
+            <div class="ico">王</div>
+            <div class="t"><b>王磊 · 21 号</b><span>未到场</span></div>
+            <span class="pill">未登记</span>
+          </div>
+        </div>
+
+        <div class="card tight" style="margin-top:10px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+            <b style="font-size:12.5px">队内弹幕</b><span style="font-size:10px;color:var(--dim)">敏感词过滤 · 仅本场可见</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <input id="danmuInput" placeholder="说点什么…" style="flex:1;background:#0D0F13;border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--txt);font-size:12px;outline:none;font-family:inherit">
+            <button class="btn sm" onclick="sendDanmu()">发送</button>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:10px">丽踪·本场是场地配套：订到已配机位的场地就有，不售票、不单独计价。访问令牌 5 分钟失效，画面带昵称尾号水印。</div>
+      </div>
+
+      <!-- ============ 剪辑创作 ============ -->
+      <div class="screen" data-s="clip" data-parent="reel">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>剪辑创作</h2>
+          <span class="s">AI 轻剪</span>
+        </div>
+
+        <div class="sec" style="margin-top:2px"><h3>1 · 选素材</h3><span class="more" onclick="toggleMat()">换素材 ›</span></div>
+        <div class="matsrc">
+          <div class="thumb"><div class="lines"></div><span class="dur" id="matDur">2:04</span></div>
+          <div class="mi"><b id="matTitle">12.09 城东 vs 金沙</b><span id="matMeta">整场 2:04 · 1080P · 3 个进球</span></div>
+          <span class="pill g">已就绪</span>
+        </div>
+        <div class="card tight" id="matList" style="display:none;margin-top:8px">
+          <div class="matrow on" data-mat="m1" onclick="pickMat(this,'m1')">
+            <div class="mt"><b>12.09 城东 vs 金沙</b><span>7 天内 · 个人镜头 14 次 · 3 个进球</span></div>
+            <span class="pill g">当前</span>
+          </div>
+          <div class="matrow" data-mat="m2" onclick="pickMat(this,'m2')">
+            <div class="mt"><b>12.05 城东 vs 高新联</b><span>还剩 2 天 · 个人镜头 9 次</span></div>
+            <span class="pill">可选</span>
+          </div>
+          <div class="matrow" data-mat="m3" onclick="pickMat(this,'m3')">
+            <div class="mt"><b>12.11 城东 vs 蓝鲸（本场）</b><span>比赛未结束，只能剪已录制部分</span></div>
+            <span class="pill a">录制中</span>
+          </div>
+        </div>
+
+        <div class="sec"><h3>2 · 怎么剪</h3><span class="more" onclick="toast('按事件剪：平台已标好进球/助攻/扑救，勾选即可；框选时段：在时间轴上点一下加一段，单段最长 90 秒')">说明 ›</span></div>
+        <div class="seg" style="margin-bottom:11px">
+          <button class="on" id="modeEvent" onclick="cutMode('event',this)">按事件剪</button>
+          <button id="modeRange" onclick="cutMode('range',this)">框选时段</button>
+        </div>
+
+        <div id="evtBox"></div>
+
+        <div id="rangeBox" style="display:none">
+          <div class="timeline" id="tl" onclick="addRange(event)">
+            <span id="tlMarks" style="position:absolute;inset:0;pointer-events:none"></span>
+            <div class="empty" id="tlEmpty">点一下时间轴，加一段 12 秒</div>
+          </div>
+          <div class="ranges" id="rangeList"></div>
+          <div class="note" style="margin-top:9px">在时间轴上点一下加一段（默认 12 秒），点段上的 × 删除；单段最长 90 秒，最多 5 段。</div>
+        </div>
+
+        <div class="sec"><h3>3 · 成片设置</h3><span class="more" id="cutLen">2:16</span></div>
+        <div class="card tight">
+          <div class="optrow"><span>片头片尾</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="optrow"><span>水印与 AI 标识</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="optrow"><span>慢放回放（进球）</span><span class="sw" onclick="this.classList.toggle('on')"></span></div>
+          <div class="optrow"><span>配乐</span><span style="display:flex;gap:5px"><span class="pill">无</span><span class="pill r">授权曲库</span></span></div>
+          <div class="optrow"><span>画面比例</span><span style="display:flex;gap:5px"><span class="pill r">横版 16:9</span><span class="pill">竖版 9:16</span></span></div>
+        </div>
+
+        <div class="clipdone" id="clipDone" style="display:none">
+          <div class="cdh">
+            <b style="font-size:14px;flex:1">短片已生成</b>
+            <span class="pill g">已进球队集锦</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.7">
+            <span id="doneMeta">2:16 · 横版 16:9 · 带片头片尾与水印</span><br>
+            队内观看，7 天后随录像一起删除
+          </div>
+          <div class="btnrow" style="margin-top:11px">
+            <button class="btn ghost" onclick="reClip()">再剪一条</button>
+            <button class="btn" onclick="tabGo('reel')">去集锦查看</button>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:11px">剪出来算球队集锦、队内观看，不自动进个人档案；导出件带双水印并记录用途，每月 3 次。</div>
+      </div>
+
+      <!-- ============ 播放页 ============ -->
+      <div class="screen" data-s="play" data-parent="reel">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2 id="plTop">集锦播放</h2>
+          <span class="s" id="plLeft">回看剩 5 天</span>
+        </div>
+
+        <div class="player" id="plArt">
+          <div class="lines"></div>
+          <div class="scene">
+            <i class="r" style="left:22%;top:62%"></i><i class="r" style="left:34%;top:38%"></i>
+            <i class="u" style="left:66%;top:44%"></i><i class="u" style="left:74%;top:66%"></i>
+            <i class="b" style="left:46%;top:52%"></i>
+          </div>
+          <span class="demo-tag">示意画面 · 未接真实视频流</span>
+          <div class="badge-tl"><span class="pill">1080P</span><span class="pill r" id="plTag">队内</span></div>
+          <button class="bigplay" id="plBig" onclick="plToggle()">▶</button>
+          <div class="ctrls">
+            <div class="ptrack" id="plTrack" onclick="plSeek(event)">
+              <span class="rail"></span>
+              <span class="fill" id="plFill" style="width:0%"></span>
+              <span class="knob" id="plKnob" style="left:0%"></span>
+              <span id="plMarks"></span>
+            </div>
+            <div class="prow">
+              <button class="cm" id="plMini" onclick="plToggle()">▶</button>
+              <span id="plTime">0:00 / 2:04</span>
+              <span class="sp"></span>
+              <span class="rate" id="plRate" onclick="plRateNext()">1.0×</span>
+              <button class="cm" onclick="toast('已切全屏：双击画面可退出')"><svg class="ic" style="width:11px;height:11px"><use href="#i-pitch"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="ptitle">
+          <span id="plMeta">12.09 城东 vs 金沙 · 带昵称尾号水印与 AI 标识 · 同一账号最多 2 台设备</span>
+        </div>
+
+        <div class="sec"><h3>关键事件</h3><span class="more" id="plEvtN">3 处</span></div>
+        <div class="card tight" id="plEvents"></div>
+
+        <div class="sec"><h3>操作</h3><span class="more" onclick="toast('同一场最多 2 次纠错，超出需联系客服')">纠错上限 2 次 ›</span></div>
+        <div class="card tight">
+          <div class="li" data-role="captain" onclick="go('export')" style="cursor:pointer">
+            <div class="ico b">导</div>
+            <div class="t"><b>申请导出</b><span>本月剩 3 次 · 带双水印并记录用途</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="toast('已生成一次性口令：10 分钟内有效，打开一次即失效')" style="cursor:pointer">
+            <div class="ico">令</div>
+            <div class="t"><b>一次性令牌分享</b><span>队友打开一次即失效，不生成长期链接</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="toast('已提交纠错：26′ 关键传球判定为你，24 小时内复核')" style="cursor:pointer">
+            <div class="ico a">纠</div>
+            <div class="t"><b>画面/判定纠错</b><span>打码漏点、判定归属不对都可提</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:10px">回看只在球队内可见，到期与录像一起删除；队员不能自由下载与转发。</div>
+      </div>
+
+      <!-- ============ 报名详情 ============ -->
+      <div class="screen" data-s="signup" data-parent="team">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>报名</h2>
+          <span class="s">截止 19:00</span>
+        </div>
+
+        <div class="card tight" style="margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:14px;flex:1">城东联队 vs 蓝鲸</b>
+            <span class="pill r">待开赛</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7">
+            今天 12.11 周五 20:00–22:00<br>城东足球公园 · A2 全场 · 八人制 · 上限 16
+          </div>
+        </div>
+
+        <div class="statecard" id="stateCard">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span class="pill g" id="statePill">我的状态 · 已报名</span>
+            <span style="flex:1"></span>
+            <span style="font-size:10.5px;color:var(--dim)">第 12 位</span>
+          </div>
+          <div style="font-size:10.5px;color:var(--dim);margin-top:8px;line-height:1.6" id="stateHint">
+            已进名单。请假会把名额让给待定队首，再回来要排队尾。
+          </div>
+          <div class="btnrow">
+            <button class="btn ghost sm" onclick="setState('wait')">改待定</button>
+            <button class="btn ghost sm" onclick="setState('leave')">请假</button>
+            <button class="btn line sm" onclick="setState('out')">取消报名</button>
+          </div>
+        </div>
+
+        <div class="sec"><h3>名单</h3><span class="more" onclick="toast('代报名：队长可代队友报名，留痕')">代报名 ›</span></div>
+        <div class="card tight">
+          <div class="kv"><span>已报名</span><b>12 / 16</b></div>
+          <div class="bar" style="margin-top:7px"><s style="width:75%"></s></div>
+          <div style="font-size:10px;color:var(--dim);margin-top:6px">还差 4 人满员 · 满员后新报名进待定</div>
+          <div class="avs" style="margin-top:0;flex-wrap:wrap;gap:5px">
+            <span class="a red">陈</span><span class="a">李</span><span class="a">王</span><span class="a">赵</span>
+            <span class="a">周</span><span class="a">吴</span><span class="a">郑</span><span class="a">孙</span>
+            <span class="a">胡</span><span class="a">朱</span><span class="a">高</span><span class="a">林</span>
+          </div>
+          <div class="li" style="margin-top:10px">
+            <div class="ico a">候</div>
+            <div class="t"><b>待定 2 人 · 顺位</b><span>1 张野 · 2 何川（有人退出自动递补并推送）</span></div>
+          </div>
+          <div class="li" data-role="captain" onclick="go('approve')" style="cursor:pointer;margin-top:10px">
+            <div class="ico r">审</div>
+            <div class="t"><b>报名申请待确认 <span class="apvN">3</span></b><span>生面孔需队长放行 · 放行即占名额</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li">
+            <div class="ico">假</div>
+            <div class="t"><b>请假 1 人</b><span>徐涵 · 19:12 提交</span></div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:10px">报名满后可进待定；取消或请假释放的名额给队首。半场局免分队，只登记到场。</div>
+      </div>
+
+    <!-- ============ 消息中心 ============ -->
+      <div class="screen" data-s="msg" data-parent="home">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>消息</h2>
+          <span class="s" id="msgUnread">3 条未读</span>
+          <button class="iconbtn plain" onclick="readAll()"><svg class="ic sm"><use href="#i-check"/></svg></button>
+        </div>
+
+        <div class="seg" style="margin-top:2px">
+          <button class="on" onclick="msgTab(this,'all')">全部</button>
+          <button onclick="msgTab(this,'todo')">待办</button>
+          <button onclick="msgTab(this,'sys')">系统</button>
+        </div>
+
+        <div class="card tight" id="msgList" style="margin-top:10px">
+          <div class="li msgrow" data-kind="todo" onclick="go('signup')">
+            <div class="ico r">补</div>
+            <div class="t"><b>你已递补进名单</b><span>张野请假，你从待定第 1 位递补</span></div>
+            <div class="mr"><span class="tm">19:12</span><span class="pill r newtag">新</span></div>
+          </div>
+          <div class="li msgrow" data-kind="todo" onclick="go('bookings')">
+            <div class="ico g">订</div>
+            <div class="t"><b>12.15 半场已确认</b><span>城东 A2 · 20:00–22:00</span></div>
+            <div class="mr"><span class="tm">10:20</span><span class="pill r newtag">新</span></div>
+          </div>
+          <div class="li msgrow" data-kind="sys" onclick="tabGo('reel')">
+            <div class="ico b">片</div>
+            <div class="t"><b>12.09 个人集锦已出片</b><span>3 条 · 15s / 60s 两版</span></div>
+            <div class="mr"><span class="tm">昨天</span><span class="pill r newtag">新</span></div>
+          </div>
+          <div class="li msgrow" data-kind="todo" onclick="go('book')">
+            <div class="ico a">告</div>
+            <div class="t"><b>12.18 场地待定</b><span>需在 12.16 20:00 前确认</span></div>
+            <div class="mr"><span class="tm">12.10</span></div>
+          </div>
+          <div class="li msgrow" data-kind="sys" onclick="go('plan')">
+            <div class="ico">系</div>
+            <div class="t"><b>丽踪·本场不单独收费</b><span>随场地配套开放</span></div>
+            <div class="mr"><span class="tm">12.09</span></div>
+          </div>
+        </div>
+        <div id="msgEmpty" class="emptybox" style="display:none;margin-top:10px">
+          <b>这个分类下没有消息</b>
+          <span>待办处理完会自动移出；系统消息长期保留。</span>
+        </div>
+
+        <div class="note">站内消息长期保留；微信订阅消息失败不影响报名与订场结果。</div>
+      </div>
+
+      <!-- ============ 我的订场 ============ -->
+      <div class="screen" data-s="bookings" data-parent="home">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>我的订场</h2>
+          <span class="s" id="bkCount">2 场待进行</span>
+        </div>
+
+        <div class="seg" style="margin-top:2px">
+          <button class="on" onclick="bkTab(this,'doing')">待进行</button>
+          <button onclick="bkTab(this,'done')">已完成</button>
+          <button onclick="bkTab(this,'cancel')">已取消</button>
+        </div>
+
+        <div id="bkList">
+        <div class="bk" data-status="doing" style="margin-top:10px">
+          <div class="bh"><b>12.15 周二 · 城东足球公园 A2</b><span class="pill g" id="bk1Status">已确认</span></div>
+          <div class="bi">20:00–22:00 · 半场 · ¥160 / 2h · 报名 9 / 16 · 队长 陈屿</div>
+          <div class="bf">
+            <button class="btn ghost sm" onclick="go('signup')">查看报名</button>
+            <button class="btn ghost sm" onclick="go('reschedule')">申请改期</button>
+            <button class="btn line sm" onclick="toast('报名卡已复制，可发到球队群')">复制报名卡</button>
+          </div>
+        </div>
+
+        <div class="bk" data-status="doing">
+          <div class="bh"><b>12.13 周日 · 西岭体育中心 1 号</b><span class="pill a">待场馆确认</span></div>
+          <div class="bi">19:00–21:00 · 十一人制 · ¥520 / 2h · 报名 9 / 22 · 免定金</div>
+          <div class="bf">
+            <button class="btn ghost sm" onclick="toast('已提醒场馆，通常 30 分钟内确认')">催确认</button>
+            <button class="btn ghost sm" onclick="toast('已联系场馆：0816-xxxxxxx')">联系场馆</button>
+            <button class="btn line sm" onclick="cancelBook(this)">取消申请</button>
+          </div>
+        </div>
+
+        <div class="sec" id="bkHistHd"><h3>历史</h3><span class="more" onclick="toast('已完成 12 场 · 累计 ¥2,180')">全部 ›</span></div>
+        <div class="bk" data-status="done">
+          <div class="bh"><b>12.09 周三 · 金沙遗址 B1</b><span class="pill">已完成</span></div>
+          <div class="bi">20:00–22:00 · 半场 · ¥160 · 比分 3:2 · 集锦 3 条</div>
+          <div class="bf">
+            <button class="btn ghost sm" onclick="tabGo('reel')">看回看</button>
+            <button class="btn line sm" onclick="go('book')">再订一次</button>
+          </div>
+        </div>
+
+        <div class="bk" data-status="cancel">
+          <div class="bh"><b>11.28 周五 · 高新天街 5F</b><span class="pill">已取消</span></div>
+          <div class="bi">20:00–22:00 · 半场 · ¥220 · 开赛前 26 小时取消 · 全额退回</div>
+          <div class="bf">
+            <button class="btn ghost sm" onclick="go('book')">再订一次</button>
+            <button class="btn line sm" onclick="toast('取消记录：11.28 17:04 · 开赛前 26 小时 · 无手续费')">查看记录</button>
+          </div>
+        </div>
+        </div>
+        <div id="bkEmpty" class="emptybox" style="display:none;margin-top:10px">
+          <b>这个状态下没有订场</b>
+          <span>换个分段看看，或直接发起一场新球局。</span>
+          <button class="btn sm ghost" style="margin-top:10px" onclick="go('book')">去订场</button>
+        </div>
+
+        <div class="note">取消规则：开赛前 24 小时免费取消；24 小时内取消收 30%，2 小时内不可取消。定金仅在非合作场馆收取。</div>
+      </div>
+
+      <!-- ============ 本场分组 ============ -->
+      <div class="screen" data-s="group" data-parent="team">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>本场分组</h2>
+          <span class="s">14 / 16 已报名</span>
+        </div>
+
+        <div class="card tight" style="margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:13.5px;flex:1">12.11 今天 20:00 · A2 八人制</b>
+            <span class="pill r">待定稿</span>
+          </div>
+          <div style="font-size:10.5px;color:var(--dim);margin-top:6px">城东联队 vs 蓝鲸 · 7v7 + 1 门将 · 定稿后报名入口冻结</div>
+        </div>
+
+        <div class="seg" id="grpMode">
+          <button class="on" onclick="grpMode(this)">手工</button>
+          <button onclick="grpMode(this)">锁定后随机</button>
+          <button onclick="grpMode(this)">全随机</button>
+        </div>
+
+        <div class="grid2" style="margin-top:10px">
+          <div class="gteam red">
+            <div class="gt2"><i></i>红队<span>7 人</span></div>
+            <div id="teamRed">
+              <div class="grow"><b>10</b><span>陈屿</span><em>中场</em></div>
+              <div class="grow"><b>7</b><span>李昊</span><em>后卫</em></div>
+              <div class="grow"><b>9</b><span>王野</span><em>前锋</em></div>
+              <div class="grow"><b>4</b><span>赵一鸣</span><em>后卫</em></div>
+              <div class="grow"><b>11</b><span>周然</span><em>中场</em></div>
+              <div class="grow"><b>1</b><span>吴桐</span><em>门将</em></div>
+              <div class="grow"><b>6</b><span>郑凯</span><em>中场</em></div>
+            </div>
+          </div>
+          <div class="gteam blue">
+            <div class="gt2"><i></i>蓝队<span>7 人</span></div>
+            <div id="teamBlue">
+              <div class="grow"><b>8</b><span>孙磊</span><em>中场</em></div>
+              <div class="grow"><b>3</b><span>胡斌</span><em>后卫</em></div>
+              <div class="grow"><b>19</b><span>朱宇</span><em>前锋</em></div>
+              <div class="grow"><b>5</b><span>高远</span><em>后卫</em></div>
+              <div class="grow"><b>2</b><span>林墨</span><em>后卫</em></div>
+              <div class="grow"><b>14</b><span>何川</span><em>中场</em></div>
+              <div class="grow"><b>12</b><span>张野</span><em>门将</em></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btnrow" style="margin-top:11px">
+          <button class="btn ghost" onclick="reshuffle()">重摇一次</button>
+          <button class="btn" onclick="lockGroup()">定稿冻结</button>
+        </div>
+
+        <div class="note">「锁定后随机」先按位置把人数定平，再在各自位置内随机；「全随机」完全随机，可能出现位置不均。半场局免分队，只登记到场。</div>
+      </div>
+
+      <!-- ============ 球队管理 ============ -->
+      <div class="screen" data-s="teammgr" data-parent="me">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>球队管理</h2>
+          <span class="s">队长可见</span>
+        </div>
+
+        <div class="card">
+          <div class="profile">
+            <div class="team-logo" style="width:44px;height:44px;border-radius:13px;font-size:14px">城东</div>
+            <div class="pi">
+              <b>城东联队 <span class="pill g">8 人</span></b>
+              <span>队长 陈屿 · 建队 2023.09 · 主场 城东 A2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:10px">
+          <div class="gcell" onclick="toast('邀请链接已复制，有效期 24 小时；也可出示二维码让队友扫')">
+            <div class="gt"><svg class="ic"><use href="#i-plus"/></svg>邀请队员</div>
+            <div class="gs">链接 · 二维码</div>
+          </div>
+          <div class="gcell" onclick="toast('队内公告：置顶在球队页，队员进队即见')">
+            <div class="gt"><svg class="ic"><use href="#i-bell"/></svg>队内公告</div>
+            <div class="gs">1 条置顶</div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>号码表</h3><span class="more" onclick="toast('号码冲突时提示换号；号码随出场记录进履历卡')">编辑 ›</span></div>
+        <div class="card tight">
+          <div class="grow"><b>10</b><span>陈屿</span><em>队长 · 中场</em></div>
+          <div class="grow"><b>9</b><span>王野</span><em>前锋</em></div>
+          <div class="grow"><b>7</b><span>李昊</span><em>后卫</em></div>
+          <div class="grow"><b>1</b><span>吴桐</span><em>门将</em></div>
+          <div class="grow"><b>11</b><span>周然</span><em>中场</em></div>
+          <div class="grow"><b>4</b><span>赵一鸣</span><em>后卫</em></div>
+          <div class="grow"><b>6</b><span>郑凯</span><em>中场</em></div>
+          <div class="grow"><b>8</b><span>孙磊</span><em>中场</em></div>
+        </div>
+
+        <div class="sec"><h3>球队设置</h3></div>
+        <div class="card tight">
+          <div class="li" onclick="toast('报名上限、截止时间、是否自动递补、是否需队长放行')" style="cursor:pointer">
+            <div class="ico">规</div><div class="t"><b>报名规则</b><span>上限 16 · 截止开赛前 1h · 自动递补</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="toast('转交队长后你变为普通队员，可随时撤回')" style="cursor:pointer">
+            <div class="ico">转</div><div class="t"><b>转交队长</b><span>队员 8 人可选</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="toast('解散需全队确认，录像与集锦按 7 天保留后删除')" style="cursor:pointer">
+            <div class="ico b">解</div><div class="t"><b>解散球队</b><span>不可恢复</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 履历卡 ============ -->
+      <div class="screen" data-s="resume" data-parent="me">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>履历卡</h2>
+          <span class="s">仅队内可见</span>
+        </div>
+
+        <div class="resume">
+          <div class="rno">10</div>
+          <div class="rh">
+            <div class="pav" style="width:46px;height:46px;font-size:17px">陈</div>
+            <div>
+              <div class="rn">陈屿</div>
+              <div class="rsub">城东联队 · 中场 · 2023 入队</div>
+            </div>
+          </div>
+          <div class="rstats">
+            <div><b>36</b><span>出场</span></div>
+            <div><b>58</b><span>进球</span></div>
+            <div><b>21</b><span>助攻</span></div>
+            <div><b>61%</b><span>胜率</span></div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>最近 5 场</h3><span class="more" onclick="tabGo('reel')">看集锦 ›</span></div>
+        <div class="card tight">
+          <div class="grow w"><b>12.09</b><span>vs 金沙遗址 3:2</span><em>2 球 1 助</em></div>
+          <div class="grow w"><b>12.05</b><span>vs 高新联 1:1</span><em>1 助</em></div>
+          <div class="grow w"><b>11.28</b><span>vs 西岭青年 4:0</span><em>3 球</em></div>
+          <div class="grow w"><b>11.20</b><span>vs 蓝鲸 0:2</span><em>—</em></div>
+          <div class="grow w"><b>11.15</b><span>vs 天街联 2:1</span><em>1 助</em></div>
+        </div>
+
+        <div class="btnrow" style="margin-top:11px">
+          <button class="btn ghost" onclick="toast('已生成 1080×1440 图片，保存后可发群里')">生成图片</button>
+          <button class="btn" onclick="toast('已复制队内分享链接，有效期 7 天')">分享给队友</button>
+        </div>
+
+        <div class="note">数据来自已结束场次的 AI 事件 + 队长修订；履历卡没有公开主页，只能截图或限时链接分享。</div>
+      </div>
+
+      <!-- ============ 订阅与权益 ============ -->
+      <div class="screen" data-s="plan" data-parent="me">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>订阅与权益</h2>
+          <span class="s">剩 18 天</span>
+        </div>
+
+        <div class="card" style="margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:14px;flex:1">个人月卡</b>
+            <span class="pill r">生效中</span>
+          </div>
+          <div class="kv" style="margin-top:8px"><span>到期</span><b>2026.12.29</b></div>
+          <div class="kv"><span>个人空间</span><b>30 GB（已用 3 GB）</b></div>
+          <div class="kv"><span>自动续费</span><b>已关闭</b></div>
+          <div class="btnrow"><button class="btn" onclick="toast('续费成功（demo 未接支付）')">续 1 个月 ¥129</button><button class="btn ghost" onclick="toast('已开启自动续费，可随时关闭')">开启自动续费</button></div>
+        </div>
+
+        <div class="sec"><h3>可购买</h3><span class="more" onclick="toast('同一时间只能有一个主套餐，券类可叠加')">规则 ›</span></div>
+        <div class="plancard on">
+          <div class="ph"><b>个人月卡</b><span class="pr">¥129<em>/月</em></span></div>
+          <ul><li>不限场次个人集锦 · 30 GB 个人空间</li><li>导出 3 次/月 · 7 天回看</li></ul>
+        </div>
+        <div class="plancard">
+          <div class="ph"><b>单场券</b><span class="pr">¥39<em>/场</em></span></div>
+          <ul><li>单场个人集锦 3 条 · 5 GB 临时空间</li><li>不占个人空间，7 天后随录像删除</li></ul>
+        </div>
+        <div class="plancard">
+          <div class="ph"><b>个人高光</b><span class="pr">¥19<em>/条 · 5 条卡 ¥79</em></span></div>
+          <ul><li>指定事件慢放 + 数据字幕</li><li>导出无水印 1 次</li></ul>
+        </div>
+        <div class="plancard">
+          <div class="ph"><b>队长单场包</b><span class="pr">¥68<em>/场</em></span></div>
+          <ul><li>报名卡 + 分组 + 全场录像归档</li><li>导出 3 次 · 含球队集锦</li></ul>
+        </div>
+
+        <div class="note">丽踪·本场是场地配套服务，费用含在场地价内，不单独收费；个人与球队空间互不挤占。</div>
+      </div>
+
+      <!-- ============ 空间管理（二级，归属我的） ============ -->
+      <div class="screen" data-s="space" data-parent="me">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>空间管理</h2>
+          <span class="s">两套互不挤占</span>
+        </div>
+
+        <div class="sec" style="margin-top:2px"><h3>球队空间</h3><span class="more" data-role="captain" onclick="toast('仅队长可清理与归档；队员只读')">队长管理 ›</span></div>
+        <div class="card tight">
+          <div class="kv"><span>已用 / 总量</span><b id="spTeamUsed">46 / 50 GB</b></div>
+          <div class="bar" style="margin-top:7px"><s id="spTeamBar" style="width:92%"></s></div>
+          <div style="font-size:10px;color:var(--amber);margin-top:7px" id="spTeamTip">92% · 达 80% 已提醒，建议先清理到期回看</div>
+          <div class="kv" style="margin-top:10px"><span>回看录像</span><b>31.2 GB</b></div>
+          <div class="kv"><span>集锦成片</span><b>9.8 GB</b></div>
+          <div class="kv"><span>高光照片</span><b>5.0 GB</b></div>
+        </div>
+
+        <div class="sec"><h3>可释放</h3><span class="more" onclick="toast('回看保留 7 天，到期自动删除；清理只是提前释放')">规则 ›</span></div>
+        <div class="card tight">
+          <div class="li" style="border:0;padding:0">
+            <div class="ico a">清</div>
+            <div class="t"><b>7 天到期回看 3 条</b><span>12.02 / 12.04 / 12.05 场 · 可释放 6.2 GB</span></div>
+            <button class="btn sm ghost" id="spCleanBtn" data-role="captain" onclick="spClean()">清理</button>
+          </div>
+          <div class="li">
+            <div class="ico b">档</div>
+            <div class="t"><b>归档导出</b><span>整场录像导出后本地保存，队内可删原片</span></div>
+            <button class="btn sm ghost" data-role="captain" onclick="go('export')">去导出</button>
+          </div>
+          <div class="li">
+            <div class="ico r">升</div>
+            <div class="t"><b>升到 100 GB</b><span>球队空间包 ¥39/月 · 不影响个人空间</span></div>
+            <button class="btn sm line" onclick="go('plan')">升级</button>
+          </div>
+        </div>
+
+        <div class="sec"><h3>个人空间</h3><span class="more" onclick="go('plan')">月卡 30 GB ›</span></div>
+        <div class="card tight">
+          <div class="kv"><span>已用 / 总量</span><b>3 / 5 GB</b></div>
+          <div class="bar" style="margin-top:7px"><s class="g" style="width:60%"></s></div>
+          <div style="font-size:10px;color:var(--dim);margin-top:7px">个人集锦与高光 · 月卡升到 30 GB</div>
+        </div>
+
+        <div class="sec"><h3>操作记录</h3></div>
+        <div class="card tight" id="spLog">
+          <div class="li" style="cursor:default">
+            <div class="ico">记</div>
+            <div class="t"><b>12.09 自动提醒</b><span>球队空间达 92%，已推送队长</span></div>
+            <span class="pill">系统</span>
+          </div>
+        </div>
+
+        <div class="note">球队与个人空间互不挤占；清理与归档只影响球队空间，队员个人集锦不受影响。</div>
+      </div>
+
+      <!-- ============ 设置 ============ -->
+      <div class="screen" data-s="settings" data-parent="me">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>设置</h2>
+          <span class="s">v2.0.0</span>
+        </div>
+
+        <div class="sec" style="margin-top:0"><h3>消息通知</h3></div>
+        <div class="card tight">
+          <div class="setrow"><span>报名递补 / 候补变化</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="setrow"><span>开赛提醒（提前 1 小时）</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="setrow"><span>集锦出片提醒</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="setrow"><span>场馆确认 / 改期通知</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="setrow"><span>营销与活动推送</span><span class="sw" onclick="this.classList.toggle('on')"></span></div>
+        </div>
+
+        <div class="sec"><h3>隐私与授权</h3></div>
+        <div class="card tight">
+          <div class="setrow"><span>个人集锦仅本人可见</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="setrow"><span>允许队友查看我的出场数据</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="li" onclick="toast('一次性口令：给教练/家人看单场画面，10 分钟失效，不可截图传播')" style="cursor:pointer">
+            <div class="ico">令</div><div class="t"><b>一次性观看口令</b><span>10 分钟失效 · 双人授权可查画面</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="toast('已撤回全部授权，队友无法再查看你的画面')" style="cursor:pointer">
+            <div class="ico b">撤</div><div class="t"><b>撤回授权</b><span>撤回后立即生效</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+        </div>
+
+        <div class="sec"><h3>其他</h3></div>
+        <div class="card tight">
+          <div class="setrow"><span>仅 Wi-Fi 下载录像</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="li" onclick="toast('已清理缓存 286 MB，录像与集锦不受影响')" style="cursor:pointer">
+            <div class="ico">缓</div><div class="t"><b>清理缓存</b><span>286 MB</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+          <div class="li" onclick="toast('丽踪 Reeltrac · 用户端 v2.0.0 · 示例数据')" style="cursor:pointer">
+            <div class="ico">关</div><div class="t"><b>关于丽踪</b><span>用户协议 · 隐私政策</span></div>
+            <svg class="ic sm dim"><use href="#i-right"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 报名审批（三级） ============ -->
+      <div class="screen" data-s="approve" data-parent="home">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>报名审批</h2>
+          <span class="s" id="apvTop">3 条待处理</span>
+        </div>
+
+        <div class="card tight" style="margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:13px;flex:1">12.13 周日 19:00 · 西岭 1 号</b>
+            <span class="pill a">报名中</span>
+          </div>
+          <div style="font-size:10.5px;color:var(--dim);margin-top:6px">城东联队 vs 西岭青年 · 十一人制 · 已报 9 / 16 · 截止 12.12 12:00</div>
+        </div>
+
+        <div class="sec" style="margin-top:2px"><h3>待处理</h3><span class="more" onclick="toast('放行后立即占名额并推送通知；拒绝不告知具体理由，只提示「暂未通过」')">规则 ›</span></div>
+        <div id="apvList"></div>
+
+        <div class="emptybox" id="apvEmpty" style="display:none">
+          <b>今天的申请都处理完了</b>
+          <span>3 条已处理 · 名单 12 / 16 · 还剩 4 个名额</span>
+        </div>
+
+        <div class="btnrow" id="apvAllBar" style="margin-top:11px">
+          <button class="btn ghost" onclick="apvRejectAll()">全部拒绝</button>
+          <button class="btn" onclick="apvPassAll()">全部通过</button>
+        </div>
+
+        <div class="note">队长放行的申请立即占名额；队员侧只看到「已进名单」，不显示是队长手动放行。</div>
+      </div>
+
+      <!-- ============ 导出申请（三级） ============ -->
+      <div class="screen" data-s="export" data-parent="reel">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>导出申请</h2>
+          <span class="s">本月剩 <b id="expLeft">3</b> 次</span>
+        </div>
+
+        <div class="card tight" style="margin-bottom:10px">
+          <div style="display:flex;gap:11px;align-items:center">
+            <div class="thumb" style="width:74px;height:52px"><div class="lines"></div><span class="dur">2:04</span></div>
+            <div style="flex:1;min-width:0">
+              <b style="font-size:12px;display:block">12.09 城东 vs 金沙</b>
+              <span style="font-size:10px;color:var(--dim);display:block;margin-top:3px">整场 2:04 · 1080P · 回看剩 5 天</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-top:2px"><h3>导出范围</h3></div>
+        <div class="seg" id="expScope">
+          <button class="on" onclick="expScope(this,'整场')">整场</button>
+          <button onclick="expScope(this,'我的镜头')">只留我的镜头</button>
+          <button onclick="expScope(this,'指定时段')">指定时段</button>
+        </div>
+        <div class="note" id="expHint" style="margin-top:9px">整场 2:04，约 3.2 GB；导出后 24 小时内可下载，过期自动清理。</div>
+
+        <div class="sec"><h3>水印与用途</h3></div>
+        <div class="card tight">
+          <div class="optrow"><span>丽踪 + 球队名双水印</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="optrow"><span>AI 标识与生成时间</span><span class="sw on" onclick="this.classList.toggle('on')"></span></div>
+          <div class="optrow"><span>登记用途</span><span class="pill">队内复盘</span></div>
+        </div>
+
+        <div class="sec"><h3>导出记录</h3><span class="more" onclick="toast('按球队计，每月 3 次，未用完不结转下月')">规则 ›</span></div>
+        <div class="card tight" id="expList">
+          <div class="li" style="cursor:default">
+            <div class="ico">档</div>
+            <div class="t"><b>11.28 城东 vs 蓝鲸 · 整场</b><span>已下载 · 链接已过期</span></div>
+            <span class="pill">已过期</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 申请改期（三级） ============ -->
+      <div class="screen" data-s="reschedule" data-parent="bookings">
+        <div class="navbar">
+          <button class="iconbtn" onclick="back()"><svg class="ic sm"><use href="#i-left"/></svg></button>
+          <h2>申请改期</h2>
+          <span class="s">原 12.15 20:00</span>
+        </div>
+
+        <div class="card tight" style="margin-bottom:2px">
+          <b style="font-size:12.5px">城东足球公园 · A2 半场</b>
+          <div style="font-size:10.5px;color:var(--dim);margin-top:5px">原时段 12.15 周二 20:00–22:00 · ¥160 / 2h · 已报 9 / 16</div>
+        </div>
+
+        <div class="sec"><h3>改到哪天</h3></div>
+        <div class="daybar" id="rsDay">
+          <button class="chip on" onclick="rsPick(this)"><b>12.16</b><span>周三</span></button>
+          <button class="chip" onclick="rsPick(this)"><b>12.17</b><span>周四</span></button>
+          <button class="chip" onclick="rsPick(this)"><b>12.18</b><span>周五</span></button>
+        </div>
+
+        <div class="sec"><h3>时段</h3></div>
+        <div class="seg" id="rsSlot">
+          <button class="on" onclick="rsPick(this)">19:00</button>
+          <button onclick="rsPick(this)">20:00</button>
+          <button onclick="rsPick(this)">21:00</button>
+        </div>
+
+        <div class="sec"><h3>原因</h3></div>
+        <div class="seg" id="rsWhy">
+          <button class="on" onclick="rsPick(this)">队员时间冲突</button>
+          <button onclick="rsPick(this)">场地不合适</button>
+          <button onclick="rsPick(this)">其他</button>
+        </div>
+
+        <button class="btn block" id="rsBtn" style="margin-top:12px" onclick="submitResched()">提交改期申请</button>
+
+        <div class="clipdone" id="rsDone" style="display:none;margin-top:12px">
+          <div class="cdh"><b style="font-size:14px;flex:1">改期申请已提交</b><span class="pill a">等场馆确认</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.7">
+            <span id="rsDoneMeta">改到 12.16 周三 19:00 · 城东 A2 半场</span><br>
+            场馆通常 30 分钟内确认，结果会推送到消息中心
+          </div>
+          <div class="btnrow" style="margin-top:11px">
+            <button class="btn ghost" onclick="toast('已提醒场馆：0816-xxxxxxx')">催确认</button>
+            <button class="btn" onclick="back()">返回我的订场</button>
+          </div>
+        </div>
+
+        <div class="note">改期需 12.14 20:00 前提交，场馆确认后生效；不改价，已报名队员会收到改期通知。</div>
+      </div>
+
+    </div><!-- /screens -->
+
+    <!-- tabbar -->
+    <div class="tabbar">
+      <button class="tab active" data-tab="home" onclick="tabGo('home')">
+        <span class="icwrap"><svg class="ic"><use href="#i-home"/></svg><span class="bdg" data-role="captain"></span></span>
+        <span>首页</span>
+      </button>
+      <button class="tab" data-tab="team" onclick="tabGo('team')">
+        <span class="icwrap"><svg class="ic"><use href="#i-pitch"/></svg></span>
+        <span>赛事</span>
+      </button>
+      <button class="tab" data-tab="venues" onclick="tabGo('venues')">
+        <span class="icwrap"><svg class="ic"><use href="#i-pin"/></svg></span>
+        <span>场馆</span>
+      </button>
+      <button class="tab" data-tab="reel" onclick="tabGo('reel')">
+        <span class="icwrap"><svg class="ic"><use href="#i-play"/></svg></span>
+        <span>集锦</span>
+      </button>
+      <button class="tab" data-tab="me" onclick="tabGo('me')">
+        <span class="icwrap"><svg class="ic"><use href="#i-user"/></svg></span>
+        <span>我的</span>
+      </button>
+    </div>
+    <div class="homebar"></div>
+
+    <!-- 常驻底栏：每个长页一条，只在对应屏显示，滚动时不移动 -->
+    <div class="dockbar" id="clipFoot" style="display:none">
+      <div class="dmeta"><b id="cutDur">2:16</b><span id="cutCount">已选 3 段</span></div>
+      <button class="dbtn" id="genBtn" onclick="genClip()">生成短片</button>
+      <div class="genbar"><s id="genBar"></s></div>
+    </div>
+    <div class="dockbar" id="bookDock" style="display:none">
+      <div class="dmeta"><b id="bkDockT">STEP 1 · 选球场</b><span id="bkDockS">城东足球公园 · A2 全场</span></div>
+      <button class="dbtn ghost" id="wPrev" onclick="wizPrev()" style="display:none">上一步</button>
+      <button class="dbtn" id="wNext" onclick="wizNext()">下一步 · 选时段</button>
+    </div>
+    <div class="dockbar" id="expDock" style="display:none">
+      <div class="dmeta"><b id="expDockT">本月剩 3 次</b><span id="expDockS">整场 · 约 3.2 GB</span></div>
+      <button class="dbtn" id="expBtn" onclick="submitExport()">提交导出申请</button>
+    </div>
+    <div class="dockbar" id="sgDock" style="display:none">
+      <div class="dmeta"><b id="sgDockT">已报 12 / 16</b><span id="sgDockS">我的状态 · 已报名</span></div>
+      <button class="dbtn ghost" onclick="toast('报名卡已复制：12.11 20:00 A2 · 上限 16 · 24 小时有效')">复制报名卡</button>
+      <button class="dbtn" onclick="go('live')">进入本场</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+/* ===================== 路由 ===================== */
+var cur = 'home';
+var stack = [];
+
+function show(id){
+  var el = document.querySelector('.screen[data-s="' + id + '"]');
+  if(!el) return;
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('on', s === el); });
+  el.scrollTop = 0;
+  var tab = el.dataset.parent || id;
+  if(!document.querySelector('.tab[data-tab="' + tab + '"]')){
+    var par = document.querySelector('.screen[data-s="' + tab + '"]');
+    if(par && par.dataset.parent) tab = par.dataset.parent;
+  }
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.dataset.tab === tab); });
+  document.querySelectorAll('.jumps button').forEach(function(b){ b.classList.toggle('on', b.dataset.go === id); });
+  if(id === 'book') resetBook();
+  if(id === 'clip') enterClip();
+  if(id === 'play') plEnsure();
+  if(id === 'bookings') applyBk(bkState);
+  /* 常驻底栏：每屏只亮自己那条 */
+  var DOCKS = { clip:'clipFoot', book:'bookDock', export:'expDock', signup:'sgDock' };
+  Object.keys(DOCKS).forEach(function(k){
+    var d = document.getElementById(DOCKS[k]);
+    if(d) d.style.display = (k === id) ? '' : 'none';
+  });
+  if(el.dataset.parent) tagRole(el);
+  cur = id;
+}
+function resetBook(){
+  var sc = document.querySelector('.screen[data-s="book"]');
+  if(!sc) return;
+  var done = document.getElementById('bookDone');
+  if(done) done.style.display = 'none';
+  var steps = sc.querySelector('.steps');
+  if(steps) steps.style.display = '';
+  var pv = document.getElementById('wPrev'), nx = document.getElementById('wNext');
+  if(pv) pv.style.display = '';
+  if(nx) nx.style.display = '';
+  step = 1;
+  upgradeBookUI();
+}
+function go(id){ if(id === cur) return; stack.push(cur); show(id); }
+function tabGo(id){ stack = []; show(id); }
+function back(){ show(stack.pop() || 'home'); }
+
+/* ===================== 身份切换 ===================== */
+function setRole(r){
+  document.body.dataset.role = r;
+  document.querySelectorAll('.roleswitch button').forEach(function(b){ b.classList.toggle('on', b.dataset.role === r); });
+  syncTodo();
+  syncRoleTags();
+  toast(r === 'captain' ? '已切到队长：多出分组、订场、空间管理' : '已切到队员：报名、登记、回看为主');
+}
+
+/* ===================== 二级页身份标（只读） ===================== */
+function roleName(){ return (document.body.dataset.role === 'player') ? '队员' : '队长'; }
+function tagRole(el){
+  var nav = el.querySelector('.navbar');
+  if(!nav) return;
+  var tag = nav.querySelector('.roleTag');
+  if(!tag){
+    tag = document.createElement('span');
+    tag.className = 'roleTag';
+    var h = nav.querySelector('h2');
+    if(h && h.nextSibling) nav.insertBefore(tag, h.nextSibling); else nav.appendChild(tag);
+  }
+  tag.textContent = roleName();
+}
+function syncRoleTags(){
+  document.querySelectorAll('.roleTag').forEach(function(t){ t.textContent = roleName(); });
+}
+
+/* ===================== 首页待办：计数 + 默认两行折叠 ===================== */
+var todoOpen = false;
+function toggleTodo(){ todoOpen = !todoOpen; applyTodoFold(); }
+function applyTodoFold(){
+  document.querySelectorAll('.card[data-role]').forEach(function(card){
+    var rows = Array.prototype.slice.call(card.querySelectorAll('.li[data-todo]'));
+    if(!rows.length) return;
+    var undone = rows.filter(function(r){ return !r.classList.contains('done'); });
+    var cleared = undone.length === 0;
+    var showAll = todoOpen || cleared || rows.length <= 2;
+    rows.forEach(function(r, i){ r.style.display = (!showAll && i >= 2) ? 'none' : ''; });
+    var hidden = rows.length - 2;
+    var more = card.querySelector('.todoMore');
+    if(!more){
+      more = document.createElement('div');
+      more.className = 'li todoMore';
+      more.setAttribute('onclick', 'toggleTodo()');
+      card.appendChild(more);
+    }
+    if(showAll || hidden <= 0){
+      more.style.display = 'none';
+    } else {
+      more.style.display = '';
+      more.innerHTML = '<div class="t"><b>展开其余 ' + hidden + ' 条</b><span>待办共 ' + rows.length + ' 条 · 点此展开</span></div>' +
+        '<svg class="ic sm dim"><use href="#i-right"/></svg>';
+    }
+    var clr = card.querySelector('.todoClear');
+    if(!clr){
+      clr = document.createElement('div');
+      clr.className = 'li todoClear';
+      clr.innerHTML = '<div class="ico g">✓</div><div class="t"><b>待办已清空</b><span>处理完的条目已置灰，可回看</span></div>';
+      card.appendChild(clr);
+    }
+    clr.style.display = cleared ? '' : 'none';
+  });
+}
+function syncTodo(){
+  var role = document.body.dataset.role || 'captain';
+  var card = document.querySelector('.card[data-role="' + role + '"]');
+  var pill = document.getElementById('todoPill');
+  if(!card || !pill) return;
+  var rows = card.querySelectorAll('.li[data-todo]');
+  var n = 0;
+  rows.forEach(function(r){ if(!r.classList.contains('done')) n++; });
+  pill.textContent = n ? n + ' 条' : '已清空';
+  pill.className = 'pill' + (n ? '' : ' g');
+  applyTodoFold();
+}
+
+/* ===================== 倒计时 ===================== */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function tickCd(){
+  var now = new Date();
+  var t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
+  if(t <= now) t.setDate(t.getDate() + 1);
+  var s = Math.floor((t - now) / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  var el = document.getElementById('cd');
+  if(el) el.textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+}
+setInterval(tickCd, 1000); tickCd();
+
+/* ===================== 首页轮播 ===================== */
+var slideIdx = 0;
+var slides = document.querySelectorAll('.slide');
+var dotEls = document.querySelectorAll('.dots i');
+function setSlide(i){
+  slideIdx = i;
+  slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+  dotEls.forEach(function(d, k){ d.classList.toggle('on', k === i); });
+}
+setInterval(function(){ setSlide((slideIdx + 1) % 3); }, 4600);
+
+/* ===================== 排期筛选 ===================== */
+var schedDay = 'all', schedView = 'all';
+function filtDay(day, btn){
+  schedDay = day;
+  if(btn){
+    btn.parentNode.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c === btn); });
+  }
+  applySched();
+}
+function setSchedView(v, btn){
+  schedView = v;
+  if(btn){
+    btn.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  }
+  applySched();
+  toast(v === 'all' ? '显示全部 5 场' : v === 'mine' ? '只看我报名的场次' : '只看队长待处理的场次');
+}
+function applySched(){
+  var total = 0;
+  document.querySelectorAll('.sched-day').forEach(function(g){
+    var dayOk = (schedDay === 'all' || g.dataset.day === schedDay);
+    var vis = 0;
+    g.querySelectorAll('.match').forEach(function(m){
+      var set = (m.dataset.set || '').split(',');
+      var ok = dayOk && (schedView === 'all' || set.indexOf(schedView) >= 0);
+      m.style.display = ok ? '' : 'none';
+      if(ok) vis++;
+    });
+    g.style.display = vis ? '' : 'none';
+    total += vis;
+  });
+  var em = document.getElementById('schedEmpty');
+  if(em) em.style.display = total ? 'none' : '';
+}
+
+/* ===================== 场馆：地图折叠 + 搜索 ===================== */
+function toggleMap(){
+  var map = document.getElementById('venueMap');
+  var bar = document.getElementById('mapBar');
+  var open = (map.style.display === 'none' || !map.style.display);
+  map.style.display = open ? '' : 'none';
+  bar.classList.toggle('open', open);
+  document.getElementById('mapTogTxt').textContent = open ? '收起地图' : '展开地图';
+}
+function vSearch(kw){
+  var q = String(kw || '').trim().toLowerCase();
+  var box = document.getElementById('vSearch');
+  if(box && box.value !== kw) box.value = kw;
+  var n = 0;
+  document.querySelectorAll('.screen[data-s="venues"] .vcard').forEach(function(c){
+    var hit = !q || c.textContent.toLowerCase().indexOf(q) >= 0;
+    c.style.display = hit ? '' : 'none';
+    if(hit) n++;
+  });
+  var em = document.getElementById('vEmpty');
+  if(em) em.style.display = n ? 'none' : '';
+  if(q && !n) toast('没有匹配「' + kw + '」的球场');
+}
+
+/* ===================== 空间管理 ===================== */
+function spClean(){
+  var btn = document.getElementById('spCleanBtn');
+  if(!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '已清理';
+  btn.style.opacity = .5;
+  document.getElementById('spTeamUsed').textContent = '39.8 / 50 GB';
+  document.getElementById('spTeamBar').style.width = '80%';
+  var tip = document.getElementById('spTeamTip');
+  tip.textContent = '80% · 已释放 6.2 GB，3 条到期回看已删除';
+  tip.style.color = 'var(--green)';
+  var mu = document.getElementById('meTeamUsed'), mb = document.getElementById('meTeamBar'), mt = document.getElementById('meTeamTip');
+  if(mu) mu.textContent = '39.8 / 50 GB';
+  if(mb) mb.style.width = '80%';
+  if(mt){ mt.textContent = '80% · 已清理到期回看'; mt.style.color = 'var(--green)'; }
+  var row = document.getElementById('todoSpaceRow');
+  if(row){
+    row.classList.add('done');
+    var tt = document.getElementById('todoSpaceT'), ts = document.getElementById('todoSpaceS'), tb = document.getElementById('todoSpaceBtn');
+    if(tt) tt.textContent = '球队空间 39.8 / 50 GB';
+    if(ts) ts.textContent = '80% · 已清理 3 条到期回看';
+    if(tb){ tb.textContent = '已处理'; tb.disabled = true; }
+    syncTodo();
+  }
+  var log = document.getElementById('spLog');
+  if(log){
+    var r = document.createElement('div');
+    r.className = 'li';
+    r.style.cursor = 'default';
+    r.innerHTML = '<div class="ico g">清</div><div class="t"><b>刚刚 清理到期回看</b><span>释放 6.2 GB · 3 条</span></div><span class="pill g">已完成</span>';
+    log.insertBefore(r, log.firstChild);
+  }
+  toast('已清理 3 条到期回看，释放 6.2 GB');
+}
+
+/* ===================== 报名审批 ===================== */
+var APV = [
+  {n:'周然', pos:'11 号 · 中场', meta:'队内 3 场 · 无违规记录 · 由 李昊 邀请', tag:''},
+  {n:'赵一鸣', pos:'4 号 · 后卫', meta:'与队长同队 12 场 · 信用良好', tag:''},
+  {n:'小柯（外援）', pos:'边锋 · 首次加入', meta:'需队内 2 人担保：陈屿 ✓ / 李昊 ✓', tag:'需担保'}
+];
+var apvState = ['', '', ''];
+function apvPending(){ return apvState.filter(function(s){ return !s; }).length; }
+function renderApv(){
+  var box = document.getElementById('apvList');
+  if(!box) return;
+  box.innerHTML = APV.map(function(p, i){
+    var s = apvState[i];
+    var cls = s === 'pass' ? ' pass' : (s === 'no' ? ' no' : '');
+    var right = s === 'pass' ? '<span class="pill g">已通过</span>' : (s === 'no' ? '<span class="pill">已拒绝</span>' : '');
+    return '<div class="req' + cls + '">' +
+      '<div class="rh"><span class="nm">' + p.n + '</span><span class="pill">' + p.pos + '</span>' +
+      (p.tag ? '<span class="pill a">' + p.tag + '</span>' : '') +
+      '<span style="flex:1"></span>' + right + '</div>' +
+      '<div class="meta">' + p.meta + '</div>' +
+      (s ? '' : '<div class="act"><button class="btn sm line" onclick="apvPass(' + i + ')">通过</button>' +
+        '<button class="btn sm ghost" onclick="apvReject(' + i + ')">拒绝</button></div>') +
+      '</div>';
+  }).join('');
+  var pend = apvPending();
+  var top = document.getElementById('apvTop');
+  if(top) top.textContent = pend ? pend + ' 条待处理' : '已处理完';
+  var em = document.getElementById('apvEmpty');
+  if(em) em.style.display = pend ? 'none' : '';
+  var bar = document.getElementById('apvAllBar');
+  if(bar) bar.style.display = pend ? '' : 'none';
+  var n = document.getElementById('todoApvN'), b = document.getElementById('todoApvBtn');
+  document.querySelectorAll('.apvN').forEach(function(el){ el.textContent = pend; });
+  if(b){ b.textContent = pend ? '处理' : '已处理'; b.disabled = !pend; b.style.opacity = pend ? 1 : .5; }
+  var row = document.getElementById('todoApvRow');
+  if(row){
+    row.classList.toggle('done', !pend);
+    var cap = row.querySelector('.t b');
+    if(cap) cap.innerHTML = pend ? '报名申请待确认 <span class="apvN" id="todoApvN">' + pend + '</span>'
+      : '报名申请已处理 <span class="apvN">0</span>';
+    var sub = row.querySelector('.t > span');
+    if(sub) sub.textContent = pend ? '12-13 西岭青年 · 生面孔需队长放行' : '3 条已全部处理 · 名单 12 / 16';
+  }
+  syncTodo();
+}
+function apvPass(i){
+  if(apvState[i]) return;
+  apvState[i] = 'pass';
+  renderApv();
+  toast(APV[i].n + '：已放行，进名单并推送通知');
+}
+function apvReject(i){
+  if(apvState[i]) return;
+  apvState[i] = 'no';
+  renderApv();
+  toast(APV[i].n + '：已拒绝，不占名额');
+}
+function apvPassAll(){
+  if(!apvPending()) return;
+  apvState = apvState.map(function(s){ return s || 'pass'; });
+  renderApv();
+  toast('剩余申请已全部放行，名单 12 / 16');
+}
+function apvRejectAll(){
+  if(!apvPending()) return;
+  apvState = apvState.map(function(s){ return s || 'no'; });
+  renderApv();
+  toast('剩余申请已全部拒绝，名额释放');
+}
+
+/* ===================== 导出申请 ===================== */
+var expLeftN = 3, expRange = '整场';
+function expScope(btn, label){
+  btn.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  expRange = label;
+  var hint = document.getElementById('expHint');
+  if(!hint) return;
+  hint.textContent = label === '整场' ? '整场 2:04，约 3.2 GB；导出后 24 小时内可下载，过期自动清理。'
+    : label === '我的镜头' ? '只保留 12 次个人镜头，约 1:10，跳过队友画面。'
+    : '按框选时段导出，最多 3 段、单段不超过 90 秒。';
+  var ds = document.getElementById('expDockS');
+  if(ds) ds.textContent = label === '整场' ? '整场 · 约 3.2 GB' : (label === '我的镜头' ? '我的镜头 · 约 1.1 GB' : '指定时段 · 最多 3 段');
+}
+function submitExport(){
+  var btn = document.getElementById('expBtn');
+  if(!btn || btn.disabled) return;
+  if(expLeftN <= 0){ toast('本月 3 次已用完，下月 1 日恢复'); return; }
+  expLeftN--;
+  document.getElementById('expLeft').textContent = expLeftN;
+  var dt = document.getElementById('expDockT');
+  if(dt) dt.textContent = '本月剩 ' + expLeftN + ' 次';
+  btn.textContent = '已提交 · 排队中';
+  btn.disabled = true;
+  btn.style.opacity = .6;
+  var list = document.getElementById('expList');
+  var row = document.createElement('div');
+  row.className = 'li';
+  row.style.cursor = 'default';
+  row.innerHTML = '<div class="ico a">档</div><div class="t"><b>今天 · 12.09 城东 vs 金沙 · ' + expRange + '</b>' +
+    '<span>排队中 · 预计 10 分钟 · 下载链接 24 小时有效</span></div><span class="pill a">排队中</span>';
+  list.insertBefore(row, list.firstChild);
+  toast('已提交导出申请：' + expRange + '，本月剩 ' + expLeftN + ' 次');
+}
+
+/* ===================== 改期 ===================== */
+function rsPick(el){
+  el.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === el); });
+}
+function submitResched(){
+  var d = document.querySelector('#rsDay .chip.on b');
+  var s = document.querySelector('#rsSlot button.on');
+  var w = document.querySelector('#rsWhy button.on');
+  if(!d || !s){ toast('先选一个日期和时段'); return; }
+  var btn = document.getElementById('rsBtn');
+  if(btn){ btn.style.display = 'none'; }
+  document.getElementById('rsDoneMeta').textContent = '改到 ' + d.textContent + ' ' + w.textContent + ' · 城东 A2 半场 ' + s.textContent + ' 开赛';
+  document.getElementById('rsDone').style.display = '';
+  var pill = document.getElementById('bk1Status');
+  if(pill){ pill.textContent = '改期审核中'; pill.className = 'pill a'; }
+  toast('改期申请已提交：' + d.textContent + ' ' + s.textContent + '，等场馆确认');
+}
+
+/* ===================== 集锦三段 ===================== */
+function setScope(name, btn){
+  document.querySelectorAll('.scope').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  document.querySelectorAll('.scopepanel').forEach(function(p){
+    p.style.display = (p.dataset.panel === name) ? '' : 'none';
+  });
+}
+
+/* ===================== 播放页 ===================== */
+var PLD = { dur: 124, pos: 0, on: false, rate: 1, timer: null };
+var PLAY_EVENTS = {
+  '全场回看': [ {n:'12′ 进球 · 陈屿', m:'含庆祝 4 秒 · 已打码观众区', at:720, hot:1},
+                {n:'44′ 进球 · 张野', m:'远射破门 · 含慢放', at:2640, hot:1},
+                {n:'58′ 扑救 · 吴桐', m:'单刀封堵', at:3480} ],
+  '本场进球合集': [ {n:'第 1 球 · 陈屿 12′', m:'0:04 起 · 竖版另存', at:4, hot:1},
+                    {n:'第 2 球 · 张野 44′', m:'0:38 起', at:38, hot:1},
+                    {n:'第 3 球 · 王野 71′', m:'1:02 起', at:62, hot:1} ],
+  '门将扑救集锦': [ {n:'18′ 侧扑', m:'近角封堵', at:9},
+                    {n:'63′ 单刀封堵', m:'本场最佳扑救', at:41} ],
+  '开场 15 秒': []
+};
+var PLAY_META = {
+  '全场回看': '1080P · 已打码 2 处（散客 1 / 观众区 1）· 队内观看，回看剩 5 天',
+  '本场进球合集': '3 个进球 · 自动切片 · 片头片尾已加 · 队级成片',
+  '门将扑救集锦': '4 次扑救 · 含 63′ 单刀封堵 · 队级成片',
+  '开场 15 秒': '12.09 · 带平台标识与队徽'
+};
+function fmtClock(s){
+  s = Math.max(0, Math.floor(s));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return h ? h + ':' + pad2(m) + ':' + pad2(x) : m + ':' + pad2(x);
+}
+function parseDur(str){
+  var p = String(str || '').split(':').map(Number);
+  if(p.length === 3 && !isNaN(p[0])) return p[0] * 3600 + p[1] * 60 + p[2];
+  if(p.length === 2 && !isNaN(p[1])) return p[0] * 60 + p[1];
+  return 60;
+}
+function play(title){
+  var parts = String(title).split(' · ');
+  plRender(parts[0], parts[1] || '1:00');
+  if(cur !== 'play') stack.push(cur);
+  show('play');
+}
+function plEnsure(){
+  var box = document.getElementById('plEvents');
+  if(box && !box.children.length) plRender('全场回看', '2:04:00');
+}
+function plRender(name, durStr){
+  var dur = parseDur(durStr);
+  var evts = PLAY_EVENTS[name] || [];
+  PLD = { dur: dur, pos: 0, on: false, rate: 1, timer: null };
+  document.getElementById('plTop').textContent = name;
+  document.getElementById('plMeta').textContent = PLAY_META[name] || '带昵称尾号水印与 AI 标识 · 同一账号最多 2 台设备';
+  document.getElementById('plLeft').textContent = '回看剩 5 天';
+  document.getElementById('plTag').textContent = name.indexOf('合集') >= 0 ? '队级' : '队内';
+  document.getElementById('plArt').classList.toggle('wide-art', name.indexOf('扑救') >= 0);
+  document.getElementById('plMarks').innerHTML = evts.map(function(e){
+    return '<span class="mk' + (e.hot ? ' hot' : '') + '" style="left:' + (e.at / dur * 100).toFixed(2) + '%"></span>';
+  }).join('');
+  document.getElementById('plEvents').innerHTML = evts.length ? evts.map(function(e, i){
+    return '<div class="jumprow" onclick="plJump(' + e.at + ',' + i + ')">' +
+      '<span class="ico" style="width:26px;height:26px;border-radius:8px;display:grid;place-items:center;' +
+      'background:rgba(255,255,255,.06);font-size:10px">' + (e.hot ? '球' : '扑') + '</span>' +
+      '<div class="jt"><b>' + e.n + '</b><span>' + e.m + '</span></div>' +
+      '<span class="jm">' + fmtClock(e.at) + ' ›</span></div>';
+  }).join('') : '<div class="note" style="border:0;background:none;padding:2px 0">这段没有单独标记的事件，可直接拖进度条。</div>';
+  document.getElementById('plEvtN').textContent = evts.length ? evts.length + ' 处' : '无标记';
+  plSync();
+}
+function plSync(){
+  var pct = PLD.dur ? Math.min(100, PLD.pos / PLD.dur * 100) : 0;
+  document.getElementById('plFill').style.width = pct + '%';
+  document.getElementById('plKnob').style.left = pct + '%';
+  document.getElementById('plTime').textContent = fmtClock(PLD.pos) + ' / ' + fmtClock(PLD.dur);
+  document.getElementById('plBig').textContent = PLD.on ? '❚❚' : '▶';
+  document.getElementById('plMini').textContent = PLD.on ? '❚❚' : '▶';
+  document.getElementById('plRate').textContent = PLD.rate.toFixed(1) + '×';
+  var art = document.getElementById('plArt');
+  if(art) art.classList.toggle('playing', !!PLD.on);
+}
+function plToggle(){
+  PLD.on = !PLD.on;
+  if(PLD.on){
+    if(PLD.pos >= PLD.dur - 1) PLD.pos = 0;
+    clearInterval(PLD.timer);
+    PLD.timer = setInterval(function(){
+      PLD.pos += 0.25 * PLD.rate;
+      if(PLD.pos >= PLD.dur){ PLD.pos = PLD.dur; PLD.on = false; clearInterval(PLD.timer); }
+      plSync();
+    }, 250);
+  } else {
+    clearInterval(PLD.timer);
+  }
+  plSync();
+}
+function plSeek(e){
+  var r = document.getElementById('plTrack').getBoundingClientRect();
+  var pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  PLD.pos = pct * PLD.dur;
+  plSync();
+}
+function plRateNext(){
+  PLD.rate = PLD.rate === 1 ? 1.5 : (PLD.rate === 1.5 ? 2 : 1);
+  plSync();
+  toast('播放速度 ' + PLD.rate.toFixed(1) + '×');
+}
+function plJump(at, i){
+  PLD.pos = at;
+  if(!PLD.on) plToggle();
+  document.querySelectorAll('#plEvents .jumprow').forEach(function(r, k){ r.classList.toggle('on', k === i); });
+  toast('已跳到 ' + fmtClock(at));
+}
+
+/* ===================== 提示 ===================== */
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2300);
+}
+
+/* ===================== 请假 / 报名状态 ===================== */
+function leaveAsk(){
+  toast('已提交请假：名额让给待定队首，再回来排到队尾');
+}
+var STATE_TEXT = {
+  'in':    ['我的状态 · 已报名', 'g', '已进名单。请假会把名额让给待定队首，再回来要排队尾。'],
+  'wait':  ['我的状态 · 待定 1 位', 'a', '当前候补第 1 位，有人取消会立刻递补并推送通知。'],
+  'leave': ['我的状态 · 已请假', 'a', '名额已释放。若想回来且已满，会排到队尾。'],
+  'out':   ['我的状态 · 未报名', '', '名额还剩 2 个，报名截止 19:00。']
+};
+var meState = 'in';
+function setState(s){
+  meState = s;
+  var cfg = STATE_TEXT[s];
+  var card = document.getElementById('stateCard');
+  var pill = document.getElementById('statePill');
+  var hint = document.getElementById('stateHint');
+  pill.textContent = cfg[0];
+  pill.className = 'pill ' + cfg[1];
+  hint.textContent = cfg[2];
+  card.className = 'statecard' + (s === 'in' ? '' : ' a');
+  var ds = document.getElementById('sgDockS');
+  if(ds) ds.textContent = cfg[0];
+  toast('状态已更新：' + cfg[0].replace('我的状态 · ', ''));
+}
+
+/* ===================== 订场向导 ===================== */
+var step = 1;
+function upgradeBookUI(){
+  var panels = document.querySelectorAll('.wstep');
+  panels.forEach(function(p, i){ p.classList.toggle('on', i === step - 1); });
+  document.querySelectorAll('.steps i').forEach(function(d, i){ d.classList.toggle('on', i < step); });
+  document.getElementById('wNext').textContent = step === 1 ? '下一步 · 选时段' : (step === 2 ? '下一步 · 确认' : '提交预约');
+  document.getElementById('wPrev').style.display = step === 1 ? 'none' : '';
+  var dt = document.getElementById('bkDockT'), ds = document.getElementById('bkDockS');
+  if(dt) dt.textContent = step === 1 ? 'STEP 1 · 选球场' : (step === 2 ? 'STEP 2 · 选时段' : 'STEP 3 · 确认');
+  if(ds) ds.textContent = step === 1 ? '城东足球公园 · A2 全场' : (step === 2 ? '今天 12.11 · 18:00–20:00' : '八人制 16 人 · ¥280');
+  var sc = document.querySelector('.screen[data-s="book"]');
+  if(sc) sc.scrollTop = 0;
+}
+function wizNext(){
+  if(step < 3){ step++; upgradeBookUI(); }
+  else { submitBook(); }
+}
+function wizPrev(){ if(step > 1){ step--; upgradeBookUI(); } }
+function pickVenue(el){
+  document.querySelectorAll('.wstep .pick').forEach(function(p){ p.classList.remove('on'); });
+  el.classList.add('on');
+}
+function pickSlot(el){
+  if(el.classList.contains('dis')) return;
+  var grid = el.parentNode;
+  grid.querySelectorAll('.slot').forEach(function(s){ s.classList.remove('on'); });
+  el.classList.add('on');
+}
+function submitBook(){
+  var sc = document.querySelector('.screen[data-s="book"]');
+  if(!sc) return;
+  sc.querySelectorAll('.wstep').forEach(function(p){ p.classList.remove('on'); });
+  var done = document.getElementById('bookDone');
+  if(done) done.style.display = '';
+  var steps = sc.querySelector('.steps');
+  if(steps) steps.style.display = 'none';
+  document.getElementById('wPrev').style.display = 'none';
+  var nx = document.getElementById('wNext');
+  if(nx) nx.style.display = 'none';
+  var dock = document.getElementById('bookDock');
+  if(dock) dock.style.display = 'none';
+  sc.scrollTop = 0;
+  toast('预约已提交，等待场馆确认');
+  step = 1;
+}
+
+/* ===================== 剪辑创作 ===================== */
+var clipMode = 'event';
+var clipRanges = [];
+var clipBusy = false;
+var clipMat = 'm1';
+var clipSel = [];
+var MATS = {
+  m1: { t:'12.09 城东 vs 金沙', meta:'整场 2:04 · 1080P · 3 个进球', dur:'2:04',
+        ticks:['0′','30′','60′','90′','2:04'],
+        evts:[ {b:'12′ 进球 · 陈屿', s:'含庆祝 4 秒 · 竖版可裁', sec:46, on:true},
+               {b:'26′ 关键传球', s:'连续传递 5 脚 · AI 推荐', sec:38, on:true},
+               {b:'44′ 进球 · 张野', s:'远射破门 · 含慢放', sec:52, on:true},
+               {b:'58′ 扑救 · 王磊', s:'单刀封堵', sec:27, on:false} ] },
+  m2: { t:'12.05 城东 vs 高新联', meta:'整场 1:58 · 1080P · 1 个进球', dur:'1:58',
+        ticks:['0′','30′','60′','90′','1:58'],
+        evts:[ {b:'33′ 进球 · 李昊', s:'头球破门 · 含庆祝', sec:41, on:true},
+               {b:'71′ 关键传球', s:'直塞形成单刀 · AI 推荐', sec:34, on:false} ] },
+  m3: { t:'12.11 城东 vs 蓝鲸（本场）', meta:'本场进行中 · 已录 42 分钟', dur:'42:10',
+        ticks:['0′','10′','20′','30′','42:10'],
+        evts:[ {b:'8′ 进球 · 王野', s:'刚录制完成 · 可先出片', sec:44, on:true},
+               {b:'21′ 扑救 · 吴桐', s:'门线解围 · 还在录制中', sec:29, on:true} ] }
+};
+function matDefaults(){
+  var m = MATS[clipMat];
+  clipSel = m.evts.map(function(e){ return !!e.on; });
+}
+function renderEvents(){
+  var box = document.getElementById('evtBox');
+  if(!box) return;
+  var m = MATS[clipMat];
+  box.innerHTML = m.evts.map(function(e, i){
+    return '<div class="evt' + (clipSel[i] ? ' on' : '') + '" data-sec="' + e.sec + '" onclick="toggleEvt(this,' + i + ')">' +
+      '<span class="ck"><svg class="ic"><use href="#i-check"/></svg></span>' +
+      '<div class="et"><b>' + e.b + '</b><span>' + e.s + '</span></div>' +
+      '<span class="em">' + fmtSec(e.sec) + '</span></div>';
+  }).join('');
+  var mk = document.getElementById('tlMarks');
+  if(mk){
+    mk.innerHTML = m.ticks.map(function(t, i){
+      return '<span class="tl-mark" style="left:' + [3, 27, 51, 75, 95][i] + '%">' + t + '</span>';
+    }).join('');
+  }
+  document.getElementById('matTitle').textContent = m.t;
+  document.getElementById('matMeta').textContent = m.meta;
+  document.getElementById('matDur').textContent = m.dur;
+}
+function enterClip(){
+  var done = document.getElementById('clipDone');
+  if(done) done.style.display = 'none';
+  var foot = document.getElementById('clipFoot');
+  if(foot) foot.style.display = '';
+  var bar = document.getElementById('genBar');
+  if(bar) bar.style.width = '0%';
+  var btn = document.getElementById('genBtn');
+  if(btn){ btn.disabled = false; btn.textContent = '生成短片'; btn.style.opacity = 1; }
+  clipBusy = false;
+  clipMode = 'event';
+  clipRanges = [];
+  matDefaults();
+  renderEvents();
+  document.getElementById('evtBox').style.display = '';
+  document.getElementById('rangeBox').style.display = 'none';
+  document.querySelectorAll('.screen[data-s="clip"] .seg button').forEach(function(b, i){ b.classList.toggle('on', i === 0); });
+  renderRanges();
+  renderClip();
+}
+function cutMode(mode, btn){
+  clipMode = mode;
+  document.querySelectorAll('.screen[data-s="clip"] .seg button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  document.getElementById('evtBox').style.display = (mode === 'event') ? '' : 'none';
+  document.getElementById('rangeBox').style.display = (mode === 'range') ? '' : 'none';
+  renderClip();
+}
+function toggleEvt(el, i){
+  if(clipMode !== 'event') return;
+  clipSel[i] = !clipSel[i];
+  el.classList.toggle('on', clipSel[i]);
+  renderClip();
+}
+function toggleMat(){
+  var l = document.getElementById('matList');
+  l.style.display = (l.style.display === 'none' || !l.style.display) ? '' : 'none';
+}
+function pickMat(el, id){
+  var m = MATS[id];
+  if(!m) return;
+  if(id !== clipMat && clipRanges.length){ clipRanges = []; renderRanges(); }
+  clipMat = id;
+  matDefaults();
+  document.querySelectorAll('#matList .matrow').forEach(function(r){
+    r.classList.toggle('on', r === el);
+    var p = r.querySelector('.pill');
+    if(p){
+      var cur = (r === el);
+      p.className = 'pill' + (cur ? ' g' : (id === 'm3' ? ' a' : ''));
+      p.textContent = cur ? '当前' : (r.dataset.mat === 'm3' ? '录制中' : '可选');
+    }
+  });
+  document.getElementById('matList').style.display = 'none';
+  var done = document.getElementById('clipDone');
+  if(done) done.style.display = 'none';
+  var foot = document.getElementById('clipFoot');
+  if(foot) foot.style.display = '';
+  var btn = document.getElementById('genBtn');
+  if(btn){ btn.disabled = false; btn.textContent = '生成短片'; btn.style.opacity = 1; }
+  var bar = document.getElementById('genBar');
+  if(bar) bar.style.width = '0%';
+  renderEvents();
+  renderClip();
+  toast('已切换素材：' + m.t);
+}
+function fmtSec(s){
+  var m = Math.floor(s / 60), x = s % 60;
+  return m + ':' + pad2(x);
+}
+function addRange(e){
+  if(clipMode !== 'range') return;
+  if(e.target.closest('.seg')) return;
+  if(clipRanges.length >= 5){ toast('最多 5 段，先删掉一段再加'); return; }
+  var r = document.getElementById('tl').getBoundingClientRect();
+  var pct = Math.max(0, Math.min(92, (e.clientX - r.left) / r.width * 100));
+  if(clipRanges.some(function(g){ return Math.abs(g.left - pct) < 10; })){
+    toast('离已有选区太近，挪一下再加');
+    return;
+  }
+  clipRanges.push({ left: pct, sec: 12 });
+  clipRanges.sort(function(a, b){ return a.left - b.left; });
+  renderRanges();
+  renderClip();
+}
+function delRange(i){
+  clipRanges.splice(i, 1);
+  renderRanges();
+  renderClip();
+}
+function renderRanges(){
+  var tl = document.getElementById('tl');
+  if(!tl) return;
+  tl.querySelectorAll('.seg').forEach(function(s){ s.remove(); });
+  var empty = document.getElementById('tlEmpty');
+  if(empty) empty.style.display = clipRanges.length ? 'none' : '';
+  clipRanges.forEach(function(g, i){
+    var d = document.createElement('div');
+    d.className = 'seg';
+    d.style.left = g.left + '%';
+    d.style.width = '9%';
+    d.onclick = function(ev){ ev.stopPropagation(); delRange(i); };
+    tl.appendChild(d);
+  });
+  var list = document.getElementById('rangeList');
+  if(!list) return;
+  if(!clipRanges.length){
+    list.innerHTML = '<span class="rg" style="cursor:default"><i>还没有选区，点上方时间轴</i></span>';
+    return;
+  }
+  list.innerHTML = clipRanges.map(function(g, i){
+    return '<span class="rg" onclick="delRange(' + i + ')">第 ' + (i + 1) + ' 段 · ' + fmtSec(g.sec) + ' <i>×</i></span>';
+  }).join('');
+}
+function cutTotal(){
+  if(clipMode === 'event'){
+    var sel = Array.prototype.slice.call(document.querySelectorAll('.screen[data-s="clip"] .evt.on'));
+    return { n: sel.length, sec: sel.reduce(function(a, e){ return a + Number(e.dataset.sec); }, 0) };
+  }
+  return { n: clipRanges.length, sec: clipRanges.reduce(function(a, g){ return a + g.sec; }, 0) };
+}
+function renderClip(){
+  var t = cutTotal(), txt = fmtSec(t.sec);
+  var count = document.getElementById('cutCount');
+  var dur = document.getElementById('cutDur');
+  var len = document.getElementById('cutLen');
+  if(count) count.textContent = '已选 ' + t.n + ' 段';
+  if(dur) dur.textContent = txt;
+  if(len) len.textContent = txt;
+  var btn = document.getElementById('genBtn');
+  if(!btn) return;
+  btn.disabled = t.n === 0;
+  btn.textContent = t.n === 0 ? '至少选一段' : '生成短片';
+  btn.style.opacity = t.n === 0 ? .5 : 1;
+}
+function genClip(){
+  var t = cutTotal();
+  if(!t.n || clipBusy) return;
+  clipBusy = true;
+  var bar = document.getElementById('genBar');
+  var btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.textContent = '正在生成…';
+  var p = 0;
+  var timer = setInterval(function(){
+    p = Math.min(100, p + 9);
+    bar.style.width = p + '%';
+    if(p >= 100){
+      clearInterval(timer);
+      clipBusy = false;
+      document.getElementById('doneMeta').textContent = fmtSec(t.sec) + ' · 横版 16:9 · 带片头片尾与水印';
+      document.getElementById('clipFoot').style.display = 'none';
+      document.getElementById('clipDone').style.display = '';
+      document.querySelector('.screen[data-s="clip"]').scrollTop = 0;
+      toast('成片已生成：' + fmtSec(t.sec) + '，已进球队集锦');
+    }
+  }, 120);
+}
+function reClip(){
+  clipRanges = [];
+  clipMode = 'event';
+  matDefaults();
+  document.getElementById('clipDone').style.display = 'none';
+  document.getElementById('clipFoot').style.display = '';
+  document.getElementById('genBar').style.width = '0%';
+  renderEvents();
+  document.querySelectorAll('.screen[data-s="clip"] .seg button').forEach(function(b, i){ b.classList.toggle('on', i === 0); });
+  document.getElementById('evtBox').style.display = '';
+  document.getElementById('rangeBox').style.display = 'none';
+  var btn = document.getElementById('genBtn');
+  if(btn){ btn.disabled = false; btn.textContent = '生成短片'; btn.style.opacity = 1; }
+  renderRanges();
+  renderClip();
+  toast('已开一条新片，素材与设置保留');
+}
+
+/* ===================== 到场登记 ===================== */
+function regMe(el){
+  el.textContent = '✓ 已圈选我';
+  el.style.borderColor = 'rgba(63,191,127,.7)';
+  el.style.color = '#9AEBBB';
+  toast('到场登记成功：陈屿 · 10 号 · 20:03');
+}
+
+/* ===================== 消息 / 订场 ===================== */
+function msgTab(btn, kind){
+  var box = btn.parentNode;
+  box.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  var n = 0;
+  document.querySelectorAll('#msgList .msgrow').forEach(function(r){
+    var ok = (kind === 'all' || r.dataset.kind === kind);
+    r.style.display = ok ? '' : 'none';
+    if(ok) n++;
+  });
+  var em = document.getElementById('msgEmpty');
+  if(em) em.style.display = n ? 'none' : '';
+  var list = document.getElementById('msgList');
+  if(list) list.style.display = n ? '' : 'none';
+  toast(kind === 'all' ? '全部消息 ' + n + ' 条' : (kind === 'todo' ? '待办消息 ' + n + ' 条' : '系统消息 ' + n + ' 条'));
+}
+var bkState = 'doing';
+function applyBk(st){
+  var n = 0;
+  document.querySelectorAll('#bkList .bk').forEach(function(k){
+    var ok = (k.dataset.status === st);
+    k.style.display = ok ? '' : 'none';
+    if(ok) n++;
+  });
+  var hd = document.getElementById('bkHistHd');
+  if(hd) hd.style.display = (st === 'doing') ? 'none' : '';
+  var em = document.getElementById('bkEmpty');
+  if(em) em.style.display = n ? 'none' : '';
+  var c = document.getElementById('bkCount');
+  if(c && st === 'doing') c.textContent = n + ' 场待进行';
+  return n;
+}
+function bkTab(btn, st){
+  var box = btn.parentNode;
+  box.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  bkState = st;
+  var n = applyBk(st);
+  toast(st === 'doing' ? '待进行 ' + n + ' 场' : st === 'done' ? '已完成 ' + n + ' 场' : '已取消 ' + n + ' 场');
+}
+function readAll(){
+  document.querySelectorAll('#msgList .newtag').forEach(function(d){ d.remove(); });
+  var u = document.getElementById('msgUnread');
+  if(u) u.textContent = '全部已读';
+  toast('已全部标记为已读');
+}
+function cancelBook(btn){
+  btn.textContent = '已提交取消';
+  btn.disabled = true;
+  btn.style.opacity = .5;
+  toast('取消申请已提交，24 小时前免费取消');
+}
+
+/* ===================== 分组 ===================== */
+var ROSTER = [
+  ['10','陈屿','中场'], ['7','李昊','后卫'], ['9','王野','前锋'], ['4','赵一鸣','后卫'],
+  ['11','周然','中场'], ['1','吴桐','门将'], ['6','郑凯','中场'], ['8','孙磊','中场'],
+  ['3','胡斌','后卫'], ['19','朱宇','前锋'], ['5','高远','后卫'], ['2','林墨','后卫'],
+  ['14','何川','中场'], ['12','张野','门将']
+];
+function drawTeam(el, list){
+  el.innerHTML = list.map(function(p){
+    return '<div class="grow"><b>' + p[0] + '</b><span>' + p[1] + '</span><em>' + p[2] + '</em></div>';
+  }).join('');
+}
+function grpMode(btn){
+  btn.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  if(btn.textContent.indexOf('全随机') >= 0) reshuffle();
+}
+function reshuffle(){
+  var arr = ROSTER.slice();
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  drawTeam(document.getElementById('teamRed'), arr.slice(0, 7));
+  drawTeam(document.getElementById('teamBlue'), arr.slice(7, 14));
+  toast('已重新分组：' + (Math.random() > .5 ? '红队先开球' : '蓝队先开球'));
+}
+function lockGroup(){
+  var row = document.getElementById('todoGroupRow');
+  if(row){
+    row.classList.add('done');
+    var sub = row.querySelector('.t > span');
+    if(sub) sub.textContent = '已定稿 · 红蓝名单已发群';
+    var b = row.querySelector('button');
+    if(b){ b.textContent = '已定稿'; b.disabled = true; b.style.opacity = .5; }
+  }
+  syncTodo();
+  toast('已定稿：红蓝名单已发群，报名入口冻结');
+}
+
+/* ===================== 本场视角 / 弹幕 ===================== */
+var CAM_TEXT = {
+  dir: '导演 · 双镜头自动切播',
+  wide: '全景 · 180° 双目',
+  follow: '跟拍 · 球机 PTZ 特写'
+};
+function setCam(name, btn){
+  document.querySelectorAll('#vseg button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  var art = document.getElementById('videoArt');
+  art.classList.remove('wide', 'follow');
+  if(name !== 'dir') art.classList.add(name);
+  toast('已切换：' + CAM_TEXT[name]);
+}
+function sendDanmu(){
+  var input = document.getElementById('danmuInput');
+  var v = (input.value || '').trim();
+  if(!v){ toast('说点什么再发'); return; }
+  var box = document.getElementById('danmu');
+  var s = document.createElement('span');
+  s.textContent = '我：' + v;
+  box.appendChild(s);
+  while(box.children.length > 4) box.removeChild(box.firstChild);
+  input.value = '';
+  toast('已发送，本场队内可见');
+}
+
+/* ===================== 初始化 ===================== */
+upgradeBookUI();
+enterClip();
+document.getElementById('clipFoot').style.display = 'none';
+renderApv();
+applySched();
+syncTodo();
+if(location.hash){
+  var h = location.hash.slice(1);
+  if(document.querySelector('.screen[data-s="' + h + '"]')) show(h);
+}
+</script>
+</body>
+</html>
+
+
+
+
+

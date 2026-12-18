@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI Playground · 静态 UI Demo 展示</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0f13'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='%23e5332f'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0d0f13;--card:#15181e;--card2:#1b1f27;--line:rgba(255,255,255,.09);
+  --txt:#e9ecf1;--muted:#9aa3b0;--dim:#6c7583;--accent:#e5332f;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.2px}
+header p{margin:8px 0 0;color:var(--muted);font-size:14px}
+main{padding:32px 0 24px}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 24px 20px;margin:0 0 24px}
+.demo h2{margin:0;font-size:19px;font-weight:800}
+.demo .meta{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;color:var(--txt);background:var(--card2);transition:background .15s,border-color .15s}
+.btn:hover{background:#232833;border-color:rgba(255,255,255,.18)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.primary:hover{background:#f0453f}
+.label{margin:18px 0 0;font-size:12px;color:var(--dim);letter-spacing:.4px}
+.versions{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:8px}
+.ver{display:block;padding:12px 14px;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:12px;transition:background .15s,border-color .15s}
+.ver:hover{background:#232833;border-color:rgba(255,255,255,.18)}
+.ver b{display:block;font-size:14px}
+.ver span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.ver i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline;border:1px solid rgba(255,255,255,.25)}
+.shot{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{padding:8px 12px;font-size:12px;color:var(--muted)}
+footer{padding:8px 0 48px;color:var(--dim);font-size:12.5px}
+footer code{color:var(--muted)}
+@media (max-width:560px){header{padding-top:36px}.demo{padding:18px 16px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>UI Playground</h1>
+    <p>静态 UI Demo 展示 · 全部页面自包含，无外部依赖，可离线打开</p>
+  </header>
+
+  <main>
+    <!-- 新增 Demo：在 demos/&lt;slug&gt;/ 放入 index.html，并在下方复制一个 section.demo 卡片 -->
+    <section class="demo" id="reeltrac">
+      <h2>丽踪 Reeltrac · 用户端 UI</h2>
+      <p class="meta">同一套页面结构与演示数据，五套视觉方案并排对比；单文件内联，纯 CSS 绘制配图，无外链资源。</p>
+
+      <div class="row">
+        <a class="btn primary" href="demos/reeltrac/">五版总览 →</a>
+        <a class="btn" href="demos/reeltrac/DESIGN.md">设计说明</a>
+        <a class="btn" href="demos/reeltrac/screenshots/overview.png">总览截图</a>
+      </div>
+
+      <p class="label">独立版本（可单独打开，支持 ?only=p1…p6 只看单页）</p>
+      <div class="versions">
+        <a class="ver" href="demos/reeltrac/versions/v2.html"><b><i style="background:#08090B"></i>v2 · 现有深色</b><span>基准 · 深色 + 品牌红</span></a>
+        <a class="ver" href="demos/reeltrac/versions/v3a-light.html"><b><i style="background:#F4F5F7"></i>v3A · 浅色日常</b><span>清爽、亲和、易读</span></a>
+        <a class="ver" href="demos/reeltrac/versions/v3b-red-black.html"><b><i style="background:#08080A"></i>v3B · 红黑竞技</b><span>黑底铺满品牌红</span></a>
+        <a class="ver" href="demos/reeltrac/versions/v3c-minimal.html"><b><i style="background:#FFFFFF"></i>v3C · 极简高对比</b><span>黑白描边、工具感</span></a>
+        <a class="ver" href="demos/reeltrac/versions/v3d-magazine.html"><b><i style="background:#F2EFE8"></i>v3D · 杂志大图</b><span>全出血大图、衬线标题</span></a>
+      </div>
+
+      <p class="label">预览</p>
+      <figure class="shot" style="margin:10px 0 0">
+        <a href="demos/reeltrac/screenshots/overview.png"><img src="demos/reeltrac/screenshots/overview.png" alt="丽踪 Reeltrac 用户端五版视觉总览截图" loading="lazy"></a>
+        <figcaption>五版并排总览（截图）</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    纯静态站点 · GitHub Pages 托管 · 新增 Demo 方式见 <code>README.md</code>
+  </footer>
+</div>
+</body>
+</html>

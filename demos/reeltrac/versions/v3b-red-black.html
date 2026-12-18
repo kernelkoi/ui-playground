@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<!--
+  版本：v3B · 红黑竞技
+  一句话定位：像比赛日一样打开它：黑底铺满品牌红，赛前氛围拉满。
+  主色值：底 #08080A / 卡片 #131316 / 品牌红 #E5332F / 红渐变止 #FF5C3E / 绿 #2BD67B / 橙 #FFB020 / 蓝 #4C8DFF / 正文 #F2F3F5
+  字体策略：系统字体栈 PingFang SC / Noto Sans SC / Microsoft YaHei；标题 900、kicker 与倒计时斜体，数字 tabular-nums
+  说明：6 个页面与 v2 结构一致，仅视觉语言不同；配图全部为 CSS 绘制，无外链资源。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v3B · 红黑竞技 · 丽踪 Reeltrac 用户端视觉对比</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--stage);color:var(--stage-txt);font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.ic{flex:none;display:block}
+
+/* 顶部版本信息 */
+.vhead{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:14px 24px;background:var(--head-bg);border-bottom:1px solid var(--head-line);backdrop-filter:blur(12px)}
+.vhead h1{margin:0;font-size:18px;font-weight:800;letter-spacing:.2px}
+.vh-tag{margin:4px 0 0;font-size:13px;color:var(--stage-muted)}
+.vh-note{margin:2px 0 0;font-size:12px;color:var(--stage-muted)}
+.vh-sw{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:11.5px;color:var(--stage-muted)}
+.vh-sw span{display:inline-flex;gap:5px;align-items:center}
+.vh-sw i{width:13px;height:13px;border-radius:3px;border:1px solid rgba(128,128,128,.4)}
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.pnav a{padding:6px 11px;font-size:12px;text-decoration:none;color:var(--stage-txt);border:1px solid var(--head-line);border-radius:999px;white-space:nowrap}
+.pnav a:hover{background:var(--head-hover)}
+
+/* 舞台与手机外框（392 × 848） */
+.stage{display:flex;gap:30px;align-items:flex-start;padding:28px 24px 64px;overflow-x:auto}
+.frame-wrap{flex:none}
+.phone{position:relative;display:flex;flex-direction:column;width:392px;height:848px;overflow:hidden;background:var(--bg);border-radius:48px;box-shadow:0 0 0 10px var(--bezel),0 30px 60px -30px rgba(0,0,0,.55)}
+.screen{flex:1;min-height:0;padding:0 16px;overflow-y:auto;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.statusbar{flex:none;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 26px 0 32px;font-size:14px;font-weight:600;color:var(--sb-txt);position:relative;z-index:4}
+.sb-ic{display:flex;gap:6px;align-items:center}
+.frame-cap{margin-top:14px;font-size:12.5px;text-align:center;color:var(--stage-muted)}
+.frame-cap b{margin-right:6px;font-weight:700;color:var(--stage-txt)}
+
+/* 底部 5 tab（高 78） */
+.tabbar{flex:none;display:flex;align-items:flex-start;height:78px;padding:9px 8px 0;background:var(--tab-bg);border-top:1px solid var(--tab-line);position:relative;z-index:4}
+.tab{flex:1;display:flex;flex-direction:column;gap:4px;align-items:center;padding-top:1px;font-size:11px;text-decoration:none;color:var(--tab-txt)}
+.tab-ic{display:flex;align-items:center;justify-content:center;width:36px;height:30px;border-radius:var(--tab-ic-r,10px)}
+.tab.is-active{font-weight:700;color:var(--tab-on-txt)}
+.tab.is-active .tab-ic{background:var(--tab-on-bg);color:var(--tab-on-ic)}
+.tab.is-off{opacity:.42;cursor:default}
+
+/* 常驻底栏（球场详情 / 订场向导） */
+.dock{flex:none;position:relative;z-index:4;padding:12px 16px;background:var(--dock-bg);border-top:1px solid var(--dock-line)}
+
+/* CSS 球场 */
+.pitch{position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,var(--pitch-a) 0 14px,var(--pitch-b) 14px 28px)}
+.pitch::before{content:"";position:absolute;inset:14% 8%;border:1.5px solid var(--pitch-line);border-radius:2px}
+.pitch::after{content:"";position:absolute;left:50%;top:14%;bottom:14%;width:1.5px;margin-left:-.75px;background:var(--pitch-line)}
+.pitch i{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:1.5px solid var(--pitch-line);border-radius:50%}
+.pitch b,.pitch u{position:absolute;top:32%;bottom:32%;width:11%;border:1.5px solid var(--pitch-line)}
+.pitch b{left:8%;border-left:0}
+.pitch u{right:8%;border-right:0}
+
+@media (max-width:860px){
+  .stage{flex-direction:column;align-items:center;overflow-x:visible;padding:20px 12px 48px}
+  .pnav{margin-left:0}
+}
+
+/* 单页聚焦模式：?only=p2 —— 供五版总览页用 iframe 逐页对比 */
+body.only .vhead{display:none}
+body.only .stage{padding:0;overflow:hidden}
+body.only .frame-wrap{display:none}
+body.only .frame-wrap.only-on{display:block}
+body.only .frame-cap{display:none}
+body.only .phone{box-shadow:none;border-radius:0}
+
+:root{
+  --stage:#050506;--stage-txt:#F2F3F5;--stage-muted:#9A9AA5;
+  --head-bg:rgba(10,10,12,.92);--head-line:rgba(255,255,255,.12);--head-hover:rgba(255,255,255,.07);
+  --bezel:#1C1C20;
+  --bg:#08080A;--card:#131316;--card2:#1A1A1E;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);
+  --txt:#F2F3F5;--muted:#9A9AA5;--dim:#5F5F6B;
+  --red:#E5332F;--red2:#FF5C3E;--red-soft:rgba(229,51,47,.16);--red-ink:#FF8B84;
+  --green:#2BD67B;--green-soft:rgba(43,214,123,.14);--green-ink:#6BE3A0;
+  --amber:#FFB020;--amber-soft:rgba(255,176,32,.14);--amber-ink:#FFC766;
+  --blue:#4C8DFF;--blue-soft:rgba(76,141,255,.14);--blue-ink:#9CBBFF;
+  --pitch-a:#12351F;--pitch-b:#0E2A19;--pitch-line:rgba(255,255,255,.34);
+  --sb-txt:#F2F3F5;
+  --tab-bg:#0B0B0D;--tab-line:rgba(255,255,255,.1);--tab-txt:#6C6C78;
+  --tab-on-txt:#fff;--tab-on-bg:transparent;--tab-on-ic:#FF5C3E;--tab-ic-r:4px;
+  --dock-bg:#0B0B0D;--dock-line:rgba(255,255,255,.1);
+}
+.screen{color:var(--txt);padding-bottom:22px}
+.pg-head{display:flex;align-items:center;gap:9px;padding:8px 0 14px}
+.pg-title{font-size:24px;font-weight:900;letter-spacing:.5px}
+.pg-title::before{content:"";display:inline-block;width:6px;height:21px;margin-right:9px;vertical-align:-3px;background:linear-gradient(180deg,var(--red),var(--red2));transform:skewX(-14deg)}
+.pg-sub{font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;font-size:10.5px;font-weight:700;border-radius:3px;white-space:nowrap;letter-spacing:.3px}
+.pill.r{color:#fff;background:var(--red)}
+.pill.g{color:var(--green-ink);background:var(--green-soft);box-shadow:inset 0 0 0 1px rgba(43,214,123,.35)}
+.pill.a{color:var(--amber-ink);background:var(--amber-soft);box-shadow:inset 0 0 0 1px rgba(255,176,32,.35)}
+.pill.b{color:var(--blue-ink);background:var(--blue-soft);box-shadow:inset 0 0 0 1px rgba(76,141,255,.35)}
+.pill .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.sec h3,.sched-h h3,.blk-h{margin:0;font-size:16px;font-weight:900;letter-spacing:.6px}
+.sec h3::before,.blk-h::before{content:"";display:inline-block;width:4px;height:14px;margin-right:7px;vertical-align:-2px;background:var(--red)}
+.sec .more{font-size:12.5px;color:var(--muted);text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 18px;font-size:15px;font-weight:800;letter-spacing:.5px;border:0;border-radius:4px;font-family:inherit}
+.btn.primary{color:#fff;background:linear-gradient(135deg,var(--red),var(--red2))}
+.btn.dark{color:#fff;background:#0B0B0D}
+.btn.ghost{color:var(--txt);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.sm{height:34px;padding:0 13px;font-size:13px}
+.btn.line{color:var(--red-ink);background:transparent;box-shadow:inset 0 0 0 1px rgba(229,51,47,.5)}
+.btn.block{width:100%}
+.btnrow{display:flex;gap:10px;margin-top:14px}
+.btnrow .primary{flex:1}
+
+/* 首页轮播 */
+.carousel{position:relative;height:236px}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;padding:20px;border-radius:6px;overflow:hidden}
+.slide.on{display:flex}
+.slide::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 11px)}
+.slide.s1{background:radial-gradient(120% 120% at 85% 0%,rgba(229,51,47,.75),transparent 60%),#101013}
+.slide.s2{background:radial-gradient(110% 110% at 70% 0%,#1E5A38,#0D2416 72%)}
+.slide.s3{background:radial-gradient(110% 110% at 25% 0%,#2A3A78,#10152A 72%)}
+.slide .kick{position:relative;font-size:11px;font-weight:800;font-style:italic;letter-spacing:2.4px;color:var(--red-ink)}
+.slide .l1,.slide .l2{position:relative;display:block;font-size:25px;font-weight:900;line-height:1.22;font-style:italic}
+.slide .l2.em{color:var(--red2)}
+.slide .sub{position:relative;margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.68)}
+.slide .stats{position:relative;display:flex;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.slide .stats b{display:block;font-size:14.5px;font-weight:900}
+.slide .stats span{font-size:11px;color:rgba(255,255,255,.55)}
+.dots{position:absolute;top:16px;left:20px;z-index:3;display:flex;gap:5px}
+.dots i{width:14px;height:4px;background:rgba(255,255,255,.25);transform:skewX(-20deg);cursor:pointer}
+.dots i.on{background:var(--red2)}
+
+/* 队长订场卡：整块红 */
+.book{position:relative;margin-top:16px;padding:18px;color:#fff;background:linear-gradient(135deg,#E5332F,#FF5C3E);border:0}
+.book::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(0,0,0,.07) 0 2px,transparent 2px 12px)}
+.book .bk-t{position:relative;display:flex;align-items:center;gap:9px}
+.book .bk-ic{display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:#fff;background:rgba(0,0,0,.28);transform:skewX(-10deg)}
+.book .bk-ic .ic{transform:skewX(10deg)}
+.book h4{margin:0;font-size:18px;font-weight:900;font-style:italic}
+.book .bk-pill{margin-left:auto;padding:3px 8px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.4);border-radius:3px}
+.book p{position:relative;margin:9px 0 0;font-size:13px;line-height:1.55;color:rgba(255,255,255,.88)}
+.book .btnrow{position:relative}
+.book .btn.dark{flex:1}
+.book .btn.ghost{color:#fff;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+
+/* 下一场（首页） */
+.next{margin-top:2px;padding:16px 16px 16px 18px;border-left:4px solid var(--red)}
+.next .nm-top{display:flex;align-items:center;justify-content:space-between}
+.next .nm-team{font-size:18px;font-weight:900}
+.next .nm-info{display:block;margin-top:9px;font-size:13.5px;color:rgba(255,255,255,.82)}
+.next .nm-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.next .nm-count{font-size:13.5px;font-weight:700;color:var(--muted)}
+
+/* 待办 */
+.todo{padding:4px 14px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .ico{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));transform:skewX(-10deg)}
+.li .ico span{transform:skewX(10deg)}
+.li .li-t{flex:1;min-width:0}
+.li b{display:block;font-size:14.5px;font-weight:700}
+.li span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.li.hide{display:none}
+[data-moreroot].open .li.hide{display:flex}
+.todo-more{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:12.5px;font-weight:800;color:var(--red-ink);cursor:pointer}
+
+/* 我的球队 */
+.team{display:flex;align-items:center;gap:13px;padding:14px}
+.team .logo{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,#1D4432,#0F2A1D);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transform:skewX(-10deg)}
+.team .logo span{transform:skewX(10deg)}
+.team .li-t{flex:1}
+.team b{display:block;font-size:15px;font-weight:800}
+.team span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.ar{color:var(--dim)}
+
+/* 球局 · 下一场大卡：红渐变头 + 黑身 */
+.nx{overflow:hidden;padding:0;border:0}
+.nx-hero{position:relative;padding:16px 16px 34px;color:#fff;background:linear-gradient(135deg,#E5332F,#FF5C3E);clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),0 100%)}
+.nx-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(0,0,0,.08) 0 2px,transparent 2px 12px)}
+.nx-top{position:relative;display:flex;align-items:center;justify-content:space-between}
+.nx-kick{font-size:13px;font-weight:900;font-style:italic;letter-spacing:1px}
+.nx-hero .pill.r{color:var(--red);background:#fff}
+.nx-hero .pill.g{color:#0B3B22;background:#fff;box-shadow:none}
+.nx-hero h4{position:relative;margin:12px 0 0;font-size:22px;font-weight:900;font-style:italic;line-height:1.25}
+.nx-hero .nx-sub{position:relative;margin-top:4px;font-size:12px;color:rgba(255,255,255,.8)}
+.nx-body{padding:6px 16px 16px}
+.cd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#0B0B0D;border:1px solid var(--line)}
+.cd .cd-l span{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.cd .cd-num{margin-top:2px;font-size:34px;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1.05}
+.cd .cd-r{text-align:right}
+.cd .cd-r b{display:block;font-size:14px;font-weight:800}
+.cd .cd-r span{display:block;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.nx-info{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.nx-info div{display:flex;align-items:center;gap:9px;font-size:13.5px;color:rgba(255,255,255,.86)}
+.nx-info .ic{color:var(--red2)}
+.prog{margin-top:14px}
+.prog .prog-h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.prog .prog-h em{font-style:normal;font-weight:800;color:var(--green-ink)}
+.bar{height:6px;margin-top:7px;background:#24242A;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red2))}
+.nx .btn{margin-top:16px}
+
+/* 球局排期 */
+.sched-h{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sched-h span{font-size:13px;font-weight:800;color:var(--red-ink)}
+.sc{display:flex;align-items:center;gap:13px;padding:13px 14px;margin-bottom:9px}
+.sc .sc-l{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:62px;height:54px;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));transform:skewX(-8deg)}
+.sc .sc-l b,.sc .sc-l span{transform:skewX(8deg)}
+.sc .sc-l b{display:block;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.sc .sc-l span{display:block;margin-top:2px;font-size:10.5px;opacity:.85}
+.sc .sc-m{flex:1;min-width:0}
+.sc .sc-t{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc .sc-t b{overflow:hidden;font-size:14.5px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.sc .sc-f{margin-top:5px;font-size:12.5px;color:var(--muted)}
+.sc .sc-e{margin-top:3px;font-size:12px;color:var(--dim)}
+
+/* 场馆 */
+.search{display:flex;align-items:center;gap:9px;height:46px;padding:0 14px;font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px}
+.vc{display:flex;gap:13px;padding:13px;margin-top:11px}
+.vc .cover{position:relative;flex:none;width:84px;height:84px;overflow:hidden;border-radius:4px}
+.vc .cover .pitch{position:absolute;inset:0}
+.vc .cover span{position:absolute;left:0;bottom:0;padding:2px 6px;font-size:10px;font-weight:800;color:#fff;background:var(--red)}
+.vc .vi{flex:1;min-width:0}
+.vc .vi h4{display:flex;align-items:center;justify-content:space-between;margin:0;font-size:15.5px;font-weight:800}
+.vc .addr{margin-top:4px;font-size:12.5px;color:var(--muted)}
+.vc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.vc .tags i,.wv .tags i{font-style:normal;padding:2px 7px;font-size:11px;color:var(--muted);background:var(--card2);border-radius:3px}
+.vc .slots{margin-top:9px;font-size:12px;font-weight:700;color:var(--red-ink)}
+.loadmore{margin-top:11px;padding:13px;font-size:12.5px;color:var(--muted);text-align:center;background:var(--card);border:1px solid var(--line);border-radius:4px}
+
+/* 球场详情 */
+.navbar{display:flex;align-items:center;gap:10px;height:44px;margin:0 -16px;padding:0 12px}
+.navbar .nb-back{display:flex;align-items:center;justify-content:center;width:32px;height:32px;color:var(--txt);background:var(--card2);border-radius:4px}
+.navbar h2{margin:0;font-size:16px;font-weight:900;letter-spacing:.5px}
+.navbar .nb-r{margin-left:auto;font-size:12px;color:var(--muted)}
+.hero{position:relative;margin-top:6px;padding:18px 16px;color:#fff;background:linear-gradient(135deg,#E5332F,#FF5C3E);border:0}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(0,0,0,.08) 0 2px,transparent 2px 12px)}
+.hero .hb{position:relative}
+.hero h3{margin:0;font-size:22px;font-weight:900;font-style:italic}
+.hero .meta{margin-top:6px;font-size:13px;color:rgba(255,255,255,.85)}
+.hero .intro{margin-top:8px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.9)}
+.hero .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hero .pill{color:#fff;background:rgba(0,0,0,.34);box-shadow:none}
+.blk-h{margin:20px 2px 10px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;height:40px;font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:4px}
+.seg button.on{color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));border-color:transparent}
+.court-meta{display:flex;flex-direction:column;gap:4px;margin:12px 2px 0;font-size:12.5px;color:var(--muted)}
+.chips{display:flex;gap:7px;margin-top:12px;padding-bottom:2px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 13px;font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.chip.on{font-weight:800;color:#fff;background:var(--red-soft);border-color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.cell{padding:13px 8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.cell b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.cell span{display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--green-ink)}
+.cell.booked{background:#0E0E11}
+.cell.booked b{color:var(--dim);text-decoration:line-through}
+.cell.booked span{color:var(--dim)}
+.rules{padding:6px 14px}
+.rules p{margin:0;padding:10px 0;font-size:13.5px;color:rgba(255,255,255,.82)}
+.rules p+p{border-top:1px solid var(--line)}
+
+/* 订场向导 */
+.steps{display:flex;gap:7px;margin-top:8px}
+.steps i{flex:1;height:7px;background:#24242A;transform:skewX(-24deg)}
+.steps i.on{background:linear-gradient(90deg,var(--red),var(--red2))}
+.wz-h{margin:18px 2px 0;font-size:18px;font-weight:900;font-style:italic}
+.lbl{margin:16px 2px 8px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.chiprow{display:flex;flex-wrap:wrap;gap:7px}
+.wz-tabs{display:flex;gap:6px;margin-top:16px}
+.wz-tabs button{flex:1;height:40px;font:inherit;font-size:13.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:4px}
+.wz-tabs button.on{font-weight:800;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));border-color:transparent}
+.hint{margin:10px 2px 0;font-size:12px;color:var(--muted)}
+.wv{padding:15px;margin-top:11px;cursor:pointer}
+.wv .wv-h{display:flex;align-items:center;justify-content:space-between}
+.wv h4{margin:0;font-size:16px;font-weight:800}
+.wv .star{color:var(--dim)}
+.wv .star.on{color:var(--amber)}
+.wv .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.wv .tags i.b{color:var(--blue-ink);background:var(--blue-soft)}
+.wv .addr{margin-top:9px;font-size:12.5px;color:var(--muted)}
+.wv .wv-f{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.wv .price b{font-size:20px;font-weight:900;font-style:italic;color:var(--red2);font-variant-numeric:tabular-nums}
+.wv .price span{margin-left:3px;font-size:12px;color:var(--muted)}
+.wv.on{background:#1B1213;border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+
+/* 我的 */
+.pf{overflow:hidden;padding:0}
+.pf .pf-bar{height:54px;background:linear-gradient(135deg,#E5332F,#FF5C3E)}
+.pf .pf-t{display:flex;align-items:center;gap:13px;padding:0 16px 16px;margin-top:-26px}
+.pf .avatar{display:flex;align-items:center;justify-content:center;flex:none;width:54px;height:54px;font-size:20px;font-weight:900;color:#fff;background:#0B0B0D;border:2px solid var(--red)}
+.pf .pf-m{flex:1;min-width:0;padding-top:26px}
+.pf .pf-n{display:flex;align-items:center;gap:7px}
+.pf .pf-n b{font-size:18px;font-weight:900}
+.pf .pf-m span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.pf .pf-m span.em{font-size:11.5px;color:var(--dim)}
+.menu{padding:2px 14px}
+.mrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .mi{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;color:var(--muted);background:var(--card2);transform:skewX(-10deg)}
+.mrow .mi .ic{transform:skewX(10deg)}
+.mrow .mi.r{color:var(--red-ink);background:var(--red-soft)}
+.mrow .mi.g{color:var(--green-ink);background:var(--green-soft)}
+.mrow .mm{flex:1;min-width:0}
+.mrow b{display:block;font-size:14.5px;font-weight:700}
+.mrow span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+
+/* 底栏 */
+.dock .dk{display:flex;align-items:center;gap:12px}
+.dock .dk-l{flex:1;min-width:0}
+.dock .dk-l span{display:block;font-size:11.5px;color:var(--muted)}
+.dock .dk-l b{display:block;margin-top:2px;overflow:hidden;font-size:15px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.dock .btn.cut{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+
+/* tabbar：选中项顶部红色斜条 */
+.tab{position:relative}
+.tab.is-active::before{content:"";position:absolute;top:-9px;left:26%;right:26%;height:3px;background:linear-gradient(90deg,var(--red),var(--red2))}
+</style>
+</head>
+<body>
+<header class="vhead">
+  <div>
+    <h1>v3B · 红黑竞技</h1>
+    <p class="vh-tag">像比赛日一样打开它：黑底铺满品牌红，赛前氛围拉满。</p>
+    <p class="vh-note">6 个页面与 v2 结构一致，仅视觉语言不同；配图全部为 CSS 绘制，无外链资源。</p>
+  </div>
+  <div class="vh-sw"><span><i style="background:#08080A"></i>底 #08080A</span><span><i style="background:#131316"></i>卡片 #131316</span><span><i style="background:#E5332F"></i>品牌红 #E5332F</span><span><i style="background:#FF5C3E"></i>红渐变止 #FF5C3E</span><span><i style="background:#2BD67B"></i>绿 #2BD67B</span><span><i style="background:#FFB020"></i>橙 #FFB020</span><span><i style="background:#4C8DFF"></i>蓝 #4C8DFF</span><span><i style="background:#F2F3F5"></i>正文 #F2F3F5</span></div>
+  <nav class="pnav"><a href="#p1">01 首页</a><a href="#p2">02 球局 · 下一场</a><a href="#p3">03 场馆</a><a href="#p4">04 球场详情</a><a href="#p5">05 订场向导 · 第 1 步</a><a href="#p6">06 我的</a></nav>
+</header>
+<main class="stage">
+<section class="frame-wrap" id="p1">
+  <div class="phone">
+    <div class="statusbar"><span class="sb-time">18:41</span><span class="sb-ic">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.6 4.3a9.4 9.4 0 0 1 12.8 0"/><path d="M4.2 7a5.9 5.9 0 0 1 7.6 0"/><circle cx="8" cy="10.1" r="1.2" fill="currentColor" stroke="none"/></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.6" y="0.6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor"/><rect x="23.6" y="4" width="2" height="4" rx="1" fill="currentColor" fill-opacity=".45"/></svg>
+</span></div>
+    <div class="screen">
+<div class="pg-head"><span class="pg-title">丽踪约球</span><span class="pill r">队长</span><span class="pg-sub" style="margin-left:auto">陈屿</span></div>
+<div class="carousel" data-carousel>
+  <div class="dots"><i data-dot="0" class="on"></i><i data-dot="1" class=""></i><i data-dot="2" class=""></i></div>
+  <div class="slide s1 on" data-slide>
+    <span class="kick">REELTRAC</span>
+    <span class="l1">球场已就位</span>
+    <span class="l2 em">只差一场球</span>
+    <span class="sub">队长订场 · 队员报名 · 赛后集锦</span>
+    <div class="stats"><div><b>合作球场</b><span>在线预约</span></div><div><b>一键报名</b><span>候补递补</span></div><div><b>7 天</b><span>集锦回看</span></div></div>
+  </div><div class="slide s2" data-slide>
+    <span class="kick">合作场馆</span>
+    <span class="l1">虹口 / 徐汇</span>
+    <span class="l2">热场可约</span>
+    <span class="sub">支持 5 / 7 / 8 / 11 人制 · 全场半场均可订</span>
+    <div class="stats"><div><b>无定金</b><span>场馆确认</span></div><div><b>清晰流程</b><span>三步订场</span></div><div><b>支持回放</b><span>记录精彩</span></div></div>
+  </div><div class="slide s3" data-slide>
+    <span class="kick">赛后集锦</span>
+    <span class="l1">本场精彩</span>
+    <span class="l2">自动剪好</span>
+    <span class="sub">进球与扑救精彩瞬间，一键发到球队微信群</span>
+    <div class="stats"><div><b>高清回看</b><span>保留 7 天</span></div><div><b>自动剪辑</b><span>省心省力</span></div><div><b>队内共享</b><span>方便回味</span></div></div>
+  </div>
+</div>
+<div class="card book cut">
+  <div class="bk-t"><span class="bk-ic"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="5.2" width="16.4" height="15" rx="2"/><path d="M3.8 10h16.4M8.4 3.2v3.6M15.6 3.2v3.6"/></svg></span><h4>队长订场发局</h4><span class="bk-pill">队长专属</span></div>
+  <p>选球场 → 选时段 → 提交预约，场馆确认后队员即可报名</p>
+  <div class="btnrow"><span class="btn dark">去订场</span><span class="btn ghost">我的订场 2</span></div>
+</div>
+<div class="sec"><h3>我的下一场比赛</h3><a class="more" href="#p2">全部球局 ›</a></div>
+<div class="card next">
+  <div class="nm-top"><span class="nm-team">城东联队</span><span class="pill g">已报名</span></div>
+  <span class="nm-info">时间：12.18 周五 20:00–22:00</span>
+  <span class="nm-info">球场：城东足球公园 · A2</span>
+  <div class="nm-foot"><span class="nm-count">已报 12 / 14 人</span><span class="btn sm primary">查看名单</span></div>
+</div>
+<div class="sec"><h3>待办提醒</h3><span class="pill r">4 条</span></div>
+<div class="card todo" data-moreroot>
+  <div class="li"><span class="ico"><span>办</span></span><div class="li-t"><b>12.18 球局待订场</b><span>点击查看详情</span></div><span class="btn sm line">查看</span></div><div class="li"><span class="ico"><span>办</span></span><div class="li-t"><b>报名申请待确认 3 条</b><span>点击查看详情</span></div><span class="btn sm line">查看</span></div><div class="li"><span class="ico"><span>办</span></span><div class="li-t"><b>球队邀请待处理 2 条</b><span>点击查看详情</span></div><span class="btn sm line">查看</span></div><div class="li hide"><span class="ico"><span>办</span></span><div class="li-t"><b>新队员入队申请 1 条</b><span>点击查看详情</span></div><span class="btn sm line">查看</span></div>
+  <div class="todo-more" data-more data-closed="展开其余 1 条" data-open="收起待办"><span data-more-txt>展开其余 1 条</span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></div>
+</div>
+<div class="sec"><h3>我的球队</h3><a class="more" href="#p6">全部球队 ›</a></div>
+<div class="card team">
+  <span class="logo"><span>城东</span></span>
+  <div class="li-t"><b>城东联队</b><span>队长 · 8 人</span></div>
+  <svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+</div></div>
+    
+    <nav class="tabbar"><a class="tab is-active" data-tab="home" href="#p1"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.6l8.5 7V20a1 1 0 0 1-1 1h-4.6v-5.6H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">首页</span></a><a class="tab" data-tab="events" href="#p2"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.5 4M16.5 5.5H19a2.5 2.5 0 0 1-2.5 4"/><path d="M12 13v3.5M8.5 20.5h7M9.8 16.5h4.4v4H9.8z"/></svg></span><span class="tab-label">球局</span></a><a class="tab" data-tab="venues" href="#p3"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg></span><span class="tab-label">场馆</span></a><a class="tab is-off" data-tab="reel" aria-disabled="true" title="本次对比未包含集锦页"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.6"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="tab-label">集锦</span></a><a class="tab" data-tab="me" href="#p6"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><span class="tab-label">我的</span></a></nav>
+  </div>
+  <div class="frame-cap"><b>01</b>首页</div>
+</section>
+<section class="frame-wrap" id="p2">
+  <div class="phone">
+    <div class="statusbar"><span class="sb-time">18:41</span><span class="sb-ic">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.6 4.3a9.4 9.4 0 0 1 12.8 0"/><path d="M4.2 7a5.9 5.9 0 0 1 7.6 0"/><circle cx="8" cy="10.1" r="1.2" fill="currentColor" stroke="none"/></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.6" y="0.6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor"/><rect x="23.6" y="4" width="2" height="4" rx="1" fill="currentColor" fill-opacity=".45"/></svg>
+</span></div>
+    <div class="screen">
+<div class="pg-head"><span class="pg-title">球局</span><span class="pg-sub">管理球队球局与报名</span></div>
+<div class="card nx">
+  <div class="nx-hero">
+    <div class="nx-top"><span class="nx-kick">下一场</span><span class="pill r"><i class="dot"></i>今天 · A2</span></div>
+    <h4>城东联队 vs 蓝鲸</h4>
+    <div class="nx-sub">城东联队</div>
+  </div>
+  <div class="nx-body">
+    <div class="cd">
+      <div class="cd-l"><span>距离开赛</span><div class="cd-num">01:18:26</div></div>
+      <div class="cd-r"><b>20:00 开赛</b><span>到点自动录制</span></div>
+    </div>
+    <div class="nx-info"><div><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.1 2"/></svg>12.18 周五 20:00–22:00</div><div><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg>城东足球公园 · A2</div><div><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.4" r="3.4"/><path d="M2.6 20c1-3.1 3.4-4.7 6.4-4.7s5.4 1.6 6.4 4.7"/><path d="M16.4 5.3a3.4 3.4 0 0 1 0 6.2M18.2 15.6c2 .7 3.1 2.2 3.4 4.4"/></svg>8人制 · 全场 · 免定金</div></div>
+    <div class="prog">
+      <div class="prog-h"><span>已报 12 / 14 人 · 候补 2 人</span><em>剩余 2 席</em></div>
+      <div class="bar"><i style="width:86%"></i></div>
+    </div>
+    <span class="btn primary block cut">查看报名名单 / 请假</span>
+  </div>
+</div>
+<div class="sched-h"><h3>球队全部球局</h3><span>+ 发起球局</span></div>
+<div class="card sc">
+  <div class="sc-l"><b>20:00</b><span>12.18 周五</span></div>
+  <div class="sc-m">
+    <div class="sc-t"><b>城东联队 vs 蓝鲸</b><span class="pill g">报名中</span></div>
+    <div class="sc-f">城东联队 · 8人制 · 全场</div>
+    <div class="sc-e">名额上限 14 人 · 点击查看与报名</div>
+  </div>
+  <svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+</div><div class="card sc">
+  <div class="sc-l"><b>19:00</b><span>12.20 周日</span></div>
+  <div class="sc-m">
+    <div class="sc-t"><b>城东联队 vs 西岭青年</b><span class="pill g">报名中</span></div>
+    <div class="sc-f">城东联队 · 11人制 · 全场</div>
+    <div class="sc-e">名额上限 16 人 · 点击查看与报名</div>
+  </div>
+  <svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+</div><div class="card sc">
+  <div class="sc-l"><b>20:00</b><span>12.22 周二</span></div>
+  <div class="sc-m">
+    <div class="sc-t"><b>队内训练赛</b><span class="pill g">报名中</span></div>
+    <div class="sc-f">城东联队 · 8人制 · 半场</div>
+    <div class="sc-e">名额上限 16 人 · 点击查看与报名</div>
+  </div>
+  <svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+</div><div class="card sc">
+  <div class="sc-l"><b>20:30</b><span>12.25 周五</span></div>
+  <div class="sc-m">
+    <div class="sc-t"><b>城东联队 vs 高新联</b><span class="pill a">待订场</span></div>
+    <div class="sc-f">城东联队 · 8人制</div>
+    <div class="sc-e">尚未完成订场，点击继续选场预约</div>
+  </div>
+  <svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+</div></div>
+    
+    <nav class="tabbar"><a class="tab" data-tab="home" href="#p1"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.6l8.5 7V20a1 1 0 0 1-1 1h-4.6v-5.6H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">首页</span></a><a class="tab is-active" data-tab="events" href="#p2"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.5 4M16.5 5.5H19a2.5 2.5 0 0 1-2.5 4"/><path d="M12 13v3.5M8.5 20.5h7M9.8 16.5h4.4v4H9.8z"/></svg></span><span class="tab-label">球局</span></a><a class="tab" data-tab="venues" href="#p3"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg></span><span class="tab-label">场馆</span></a><a class="tab is-off" data-tab="reel" aria-disabled="true" title="本次对比未包含集锦页"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.6"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="tab-label">集锦</span></a><a class="tab" data-tab="me" href="#p6"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><span class="tab-label">我的</span></a></nav>
+  </div>
+  <div class="frame-cap"><b>02</b>球局 · 下一场</div>
+</section>
+<section class="frame-wrap" id="p3">
+  <div class="phone">
+    <div class="statusbar"><span class="sb-time">18:41</span><span class="sb-ic">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.6 4.3a9.4 9.4 0 0 1 12.8 0"/><path d="M4.2 7a5.9 5.9 0 0 1 7.6 0"/><circle cx="8" cy="10.1" r="1.2" fill="currentColor" stroke="none"/></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.6" y="0.6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor"/><rect x="23.6" y="4" width="2" height="4" rx="1" fill="currentColor" fill-opacity=".45"/></svg>
+</span></div>
+    <div class="screen">
+<div class="pg-head"><span class="pg-title">场馆</span><span class="pg-sub">12 家合作球场</span></div>
+<div class="search"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4-4"/></svg><span>搜球场名或地址</span></div>
+<div class="card vc">
+  <div class="cover"><div class="pitch "><i></i><b></b><u></u></div><span>合作球场</span></div>
+  <div class="vi">
+    <h4>城东足球公园<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></h4>
+    <div class="addr">光华大道 218 号 · 2.1km</div>
+    <div class="tags"><i>双目 180°</i><i>跟拍 PTZ</i><i>夜场灯光</i></div>
+    <div class="slots">点击查看场地并订场</div>
+  </div>
+</div><div class="card vc">
+  <div class="cover"><div class="pitch "><i></i><b></b><u></u></div><span>合作球场</span></div>
+  <div class="vi">
+    <h4>金沙遗址球场<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></h4>
+    <div class="addr">金沙路 66 号 · 1.4km</div>
+    <div class="tags"><i>双目 180°</i><i>笼式围网</i><i>免费停车</i></div>
+    <div class="slots">点击查看场地并订场</div>
+  </div>
+</div><div class="card vc">
+  <div class="cover"><div class="pitch "><i></i><b></b><u></u></div><span>合作球场</span></div>
+  <div class="vi">
+    <h4>西岭体育中心<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></h4>
+    <div class="addr">西岭大道 102 号 · 3.6km</div>
+    <div class="tags"><i>双目 180°</i><i>跟拍 PTZ</i><i>十一人制</i></div>
+    <div class="slots">点击查看场地并订场</div>
+  </div>
+</div><div class="card vc">
+  <div class="cover"><div class="pitch "><i></i><b></b><u></u></div><span>合作球场</span></div>
+  <div class="vi">
+    <h4>高新天街 5F 球场<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></h4>
+    <div class="addr">天府五街 200 号 · 4.8km</div>
+    <div class="tags"><i>双目 180°</i><i>室内恒温</i><i>淋浴间</i></div>
+    <div class="slots">点击查看场地并订场</div>
+  </div>
+</div>
+<div class="loadmore">加载更多（已显示 4 / 12）</div></div>
+    
+    <nav class="tabbar"><a class="tab" data-tab="home" href="#p1"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.6l8.5 7V20a1 1 0 0 1-1 1h-4.6v-5.6H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">首页</span></a><a class="tab" data-tab="events" href="#p2"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.5 4M16.5 5.5H19a2.5 2.5 0 0 1-2.5 4"/><path d="M12 13v3.5M8.5 20.5h7M9.8 16.5h4.4v4H9.8z"/></svg></span><span class="tab-label">球局</span></a><a class="tab is-active" data-tab="venues" href="#p3"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg></span><span class="tab-label">场馆</span></a><a class="tab is-off" data-tab="reel" aria-disabled="true" title="本次对比未包含集锦页"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.6"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="tab-label">集锦</span></a><a class="tab" data-tab="me" href="#p6"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><span class="tab-label">我的</span></a></nav>
+  </div>
+  <div class="frame-cap"><b>03</b>场馆</div>
+</section>
+<section class="frame-wrap" id="p4">
+  <div class="phone">
+    <div class="statusbar"><span class="sb-time">18:41</span><span class="sb-ic">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.6 4.3a9.4 9.4 0 0 1 12.8 0"/><path d="M4.2 7a5.9 5.9 0 0 1 7.6 0"/><circle cx="8" cy="10.1" r="1.2" fill="currentColor" stroke="none"/></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.6" y="0.6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor"/><rect x="23.6" y="4" width="2" height="4" rx="1" fill="currentColor" fill-opacity=".45"/></svg>
+</span></div>
+    <div class="screen">
+<div class="navbar"><span class="nb-back"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></span><h2>球场详情</h2></div>
+<div class="card hero cut">
+  <div class="hb">
+    <h3>城东足球公园</h3>
+    <div class="meta">光华大道 218 号 · 2.1km</div>
+    <div class="intro">12 片场地，含 4 片夜场灯光球场，地铁 4 号线直达。</div>
+    <div class="tags"><span class="pill g">合作球场</span><span class="pill b">双目 180°</span><span class="pill b">跟拍 PTZ</span><span class="pill b">夜场灯光</span></div>
+  </div>
+</div>
+<div class="blk-h">场地与可约时段</div>
+<div class="seg" data-chipgroup><button data-chip class="">A1</button><button data-chip class="on">A2</button><button data-chip class="">B1</button></div>
+<div class="court-meta"><span>赛制：8 / 11 人制</span><span>全场 ¥280 · 半场 ¥154</span></div>
+<div class="chips" data-chipgroup><span class="chip on" data-chip>今天 12.18 周五</span><span class="chip" data-chip>明天 12.19 周六</span><span class="chip" data-chip>12.20 周日</span><span class="chip" data-chip>12.21 周一</span></div>
+<div class="chips" data-chipgroup><span class="chip on" data-chip>全场</span><span class="chip" data-chip>半场</span></div>
+<div class="grid"><div class="cell"><b>18:00–20:00</b><span>可预订</span></div><div class="cell booked"><b>20:00–22:00</b><span>已订</span></div><div class="cell"><b>22:00–00:00</b><span>可预订</span></div><div class="cell"><b>14:00–16:00</b><span>可预订</span></div><div class="cell booked"><b>16:00–18:00</b><span>已订</span></div><div class="cell booked"><b>00:00–02:00</b><span>已订</span></div></div>
+<div class="blk-h">预约规则</div>
+<div class="card rules"><p>最迟可提前 2 小时预订</p><p>开球前 24 小时可申请取消</p></div></div>
+    <div class="dock"><span class="btn primary block cut">去订这个球场</span></div>
+    <nav class="tabbar"><a class="tab" data-tab="home" href="#p1"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.6l8.5 7V20a1 1 0 0 1-1 1h-4.6v-5.6H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">首页</span></a><a class="tab" data-tab="events" href="#p2"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.5 4M16.5 5.5H19a2.5 2.5 0 0 1-2.5 4"/><path d="M12 13v3.5M8.5 20.5h7M9.8 16.5h4.4v4H9.8z"/></svg></span><span class="tab-label">球局</span></a><a class="tab is-active" data-tab="venues" href="#p3"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg></span><span class="tab-label">场馆</span></a><a class="tab is-off" data-tab="reel" aria-disabled="true" title="本次对比未包含集锦页"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.6"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="tab-label">集锦</span></a><a class="tab" data-tab="me" href="#p6"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><span class="tab-label">我的</span></a></nav>
+  </div>
+  <div class="frame-cap"><b>04</b>球场详情</div>
+</section>
+<section class="frame-wrap" id="p5">
+  <div class="phone">
+    <div class="statusbar"><span class="sb-time">18:41</span><span class="sb-ic">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.6 4.3a9.4 9.4 0 0 1 12.8 0"/><path d="M4.2 7a5.9 5.9 0 0 1 7.6 0"/><circle cx="8" cy="10.1" r="1.2" fill="currentColor" stroke="none"/></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.6" y="0.6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor"/><rect x="23.6" y="4" width="2" height="4" rx="1" fill="currentColor" fill-opacity=".45"/></svg>
+</span></div>
+    <div class="screen">
+<div class="navbar"><span class="nb-back"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></span><h2>队长发起订场</h2><span class="nb-r">场馆确认后生效</span></div>
+<div class="steps"><i class="on"></i><i class=""></i><i class=""></i></div>
+<div class="wz-h">第 1 步 · 选择球场</div>
+<div class="lbl">发起球队</div>
+<div class="chiprow" data-chipgroup><span class="chip on" data-chip>城东联队</span><span class="chip" data-chip>城东青年队</span></div>
+<div class="wz-tabs" data-chipgroup><button data-chip class="on">常去球场</button><button data-chip class="">附近</button><button data-chip class="">收藏</button></div>
+<div class="hint">默认按常去球场优先排序</div>
+<div class="search" style="margin-top:12px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4-4"/></svg><span>搜索球场名称 / 地址</span></div>
+<div data-pickgroup>
+<div class="card wv cut on" data-pick data-name="城东足球公园">
+  <div class="wv-h"><h4>城东足球公园</h4><span class="star on"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.6 5.2 5.8.9-4.2 4 1 5.7-5.2-2.7-5.2 2.7 1-5.7-4.2-4 5.8-.9z"/></svg></span></div>
+  <div class="tags"><i>8 / 11 人制</i><i>A2</i><i class="b">2.1km</i></div>
+  <div class="addr">光华大道 218 号</div>
+  <div class="wv-f"><span class="price"><b>¥280</b><span>/ 2 小时</span></span><span class="btn sm primary">选场</span></div>
+</div><div class="card wv cut" data-pick data-name="金沙遗址球场">
+  <div class="wv-h"><h4>金沙遗址球场</h4><span class="star"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.6 5.2 5.8.9-4.2 4 1 5.7-5.2-2.7-5.2 2.7 1-5.7-4.2-4 5.8-.9z"/></svg></span></div>
+  <div class="tags"><i>5 / 7 人制</i><i>B1</i><i class="b">1.4km</i></div>
+  <div class="addr">金沙路 66 号</div>
+  <div class="wv-f"><span class="price"><b>¥160</b><span>/ 2 小时</span></span><span class="btn sm primary">选场</span></div>
+</div><div class="card wv cut" data-pick data-name="西岭体育中心">
+  <div class="wv-h"><h4>西岭体育中心</h4><span class="star"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.6 5.2 5.8.9-4.2 4 1 5.7-5.2-2.7-5.2 2.7 1-5.7-4.2-4 5.8-.9z"/></svg></span></div>
+  <div class="tags"><i>11 人制</i><i>1 号场</i><i class="b">3.6km</i></div>
+  <div class="addr">西岭大道 102 号</div>
+  <div class="wv-f"><span class="price"><b>¥520</b><span>/ 2 小时</span></span><span class="btn sm primary">选场</span></div>
+</div>
+</div></div>
+    <div class="dock"><div class="dk"><div class="dk-l"><span>第 1 步 · 选择球场</span><b data-dock-sum>城东足球公园</b></div><span class="btn primary cut">下一步 · 选时段</span></div></div>
+    <nav class="tabbar"><a class="tab is-active" data-tab="home" href="#p1"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.6l8.5 7V20a1 1 0 0 1-1 1h-4.6v-5.6H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">首页</span></a><a class="tab" data-tab="events" href="#p2"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.5 4M16.5 5.5H19a2.5 2.5 0 0 1-2.5 4"/><path d="M12 13v3.5M8.5 20.5h7M9.8 16.5h4.4v4H9.8z"/></svg></span><span class="tab-label">球局</span></a><a class="tab" data-tab="venues" href="#p3"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg></span><span class="tab-label">场馆</span></a><a class="tab is-off" data-tab="reel" aria-disabled="true" title="本次对比未包含集锦页"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.6"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="tab-label">集锦</span></a><a class="tab" data-tab="me" href="#p6"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><span class="tab-label">我的</span></a></nav>
+  </div>
+  <div class="frame-cap"><b>05</b>订场向导 · 第 1 步</div>
+</section>
+<section class="frame-wrap" id="p6">
+  <div class="phone">
+    <div class="statusbar"><span class="sb-time">18:41</span><span class="sb-ic">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.6 4.3a9.4 9.4 0 0 1 12.8 0"/><path d="M4.2 7a5.9 5.9 0 0 1 7.6 0"/><circle cx="8" cy="10.1" r="1.2" fill="currentColor" stroke="none"/></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.6" y="0.6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor"/><rect x="23.6" y="4" width="2" height="4" rx="1" fill="currentColor" fill-opacity=".45"/></svg>
+</span></div>
+    <div class="screen">
+<div class="pg-head"><span class="pg-title">我的</span></div>
+<div class="card pf cut">
+  <div class="pf-bar"></div>
+  <div class="pf-t">
+    <span class="avatar">陈</span>
+    <div class="pf-m">
+      <div class="pf-n"><b>陈屿</b><span class="pill r">队长</span></div>
+      <span>手机：138****6210</span>
+      <span class="em">chenyu@reeltrac.cn</span>
+    </div>
+    <span class="btn sm ghost">编辑资料</span>
+  </div>
+</div>
+<div class="sec"><h3>常用功能</h3></div>
+<div class="card menu"><div class="mrow"><span class="mi g"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.4" r="3.4"/><path d="M2.6 20c1-3.1 3.4-4.7 6.4-4.7s5.4 1.6 6.4 4.7"/><path d="M16.4 5.3a3.4 3.4 0 0 1 0 6.2M18.2 15.6c2 .7 3.1 2.2 3.4 4.4"/></svg></span><div class="mm"><b>我的球队（2）</b><span>查看所在球队、球队球局或新建球队</span></div><svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="mrow"><span class="mi r"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 21V3.8"/><path d="M5.4 4.8h11.8l-2.2 3.6 2.2 3.6H5.4z"/></svg></span><div class="mm"><b>发起订场（队长）</b><span>选球场与时段，提交场馆预约</span></div><svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="mrow"><span class="mi r"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="5.2" width="16.4" height="15" rx="2"/><path d="M3.8 10h16.4M8.4 3.2v3.6M15.6 3.2v3.6"/></svg></span><div class="mm"><b>我的订场（队长）</b><span>查看球场预约确认进度与历史记录</span></div><svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></div></div>
+<div class="sec"><h3>账号与帮助</h3></div>
+<div class="card menu"><div class="mrow"><span class="mi "><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.8h.01"/></svg></span><div class="mm"><b>关于丽踪</b><span>用户端（队长模式）</span></div><svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="mrow"><span class="mi r"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><div class="mm"><b>退出登录 / 切换账号</b><span>退出当前账号，可切换队长或队员账号测试</span></div><svg class="ic ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></div></div></div>
+    
+    <nav class="tabbar"><a class="tab" data-tab="home" href="#p1"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.6l8.5 7V20a1 1 0 0 1-1 1h-4.6v-5.6H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">首页</span></a><a class="tab" data-tab="events" href="#p2"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.5 4M16.5 5.5H19a2.5 2.5 0 0 1-2.5 4"/><path d="M12 13v3.5M8.5 20.5h7M9.8 16.5h4.4v4H9.8z"/></svg></span><span class="tab-label">球局</span></a><a class="tab" data-tab="venues" href="#p3"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.2-5.7-6.2-10.2A6.2 6.2 0 0 1 12 4.6a6.2 6.2 0 0 1 6.2 6.2C18.2 15.3 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg></span><span class="tab-label">场馆</span></a><a class="tab is-off" data-tab="reel" aria-disabled="true" title="本次对比未包含集锦页"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.6"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="tab-label">集锦</span></a><a class="tab is-active" data-tab="me" href="#p6"><span class="tab-ic"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c1.3-3.6 4.2-5.4 7.6-5.4s6.3 1.8 7.6 5.4"/></svg></span><span class="tab-label">我的</span></a></nav>
+  </div>
+  <div class="frame-cap"><b>06</b>我的</div>
+</section>
+</main>
+<script>
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href^="#p"]');
+  if(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});return}}
+  var chip=e.target.closest('[data-chip]');
+  if(chip){var g=chip.closest('[data-chipgroup]');g.querySelectorAll('[data-chip]').forEach(function(c){c.classList.toggle('on',c===chip)});return}
+  var dot=e.target.closest('[data-dot]');
+  if(dot){var car=dot.closest('[data-carousel]');car.querySelectorAll('[data-dot]').forEach(function(d){d.classList.toggle('on',d===dot)});car.querySelectorAll('[data-slide]').forEach(function(s,i){s.classList.toggle('on',i===+dot.dataset.dot)});return}
+  var pick=e.target.closest('[data-pick]');
+  if(pick){var pg=pick.closest('[data-pickgroup]');pg.querySelectorAll('[data-pick]').forEach(function(c){c.classList.toggle('on',c===pick)});var sum=document.querySelector('[data-dock-sum]');if(sum&&pick.dataset.name)sum.textContent=pick.dataset.name;return}
+  var more=e.target.closest('[data-more]');
+  if(more){var root=more.closest('[data-moreroot]');var open=root.classList.toggle('open');var txt=more.querySelector('[data-more-txt]');if(txt)txt.textContent=open?more.dataset.open:more.dataset.closed;return}
+});
+(function(){var m=window.__ONLY__||(/[?&]only=(p\d)/.exec(location.search)||[])[1];if(!m)return;document.body.classList.add('only');var t=document.getElementById(m);if(t)t.classList.add('only-on');})();
+</script>
+</body>
+</html>
